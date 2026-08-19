@@ -1,0 +1,3743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>刘芝艺 · 个人作品集</title>
+    <meta name="description" content="刘芝艺 — AI应用狂热者 | 视觉艺术追求者 | 编程与网安探索者 | 脑洞小说创作者。我自渡，彼方尚有荣光在。">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Ma+Shan+Zheng&family=Playfair+Display:ital,wght@1,500;1,600;1,700&family=Anton&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #050508;
+            --text: #e8e8f0;
+            --text-dim: #8a8a9a;
+            --text-faint: #4a4a55;
+            --accent: #7c3aed;
+            --accent-cyan: #06b6d4;
+            --accent-warm: #fbbf24;
+            --accent-green: #10b981;
+            --border: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(124, 58, 237, 0.3);
+            --surface: rgba(255, 255, 255, 0.015);
+            --surface-hover: rgba(255, 255, 255, 0.035);
+            --radius: 16px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Ma Shan Zheng', 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        html { scroll-behavior: smooth; }
+        ::selection { background: rgba(124, 58, 237, 0.3); color: #fff; }
+
+        #canvas-container {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; z-index: 0;
+        }
+        #starRainBg {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.35;
+        }
+        #matrixRain, #stickerRain, #iconRain, #heartRain {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent-cyan);
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* ========= 导航 ========= */
+        .nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 100;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 18px 32px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            letter-spacing: 1px;
+            transition: background 0.3s;
+        }
+        .nav.scrolled {
+            background: rgba(5, 5, 8, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-brand { font-weight: 500; color: var(--text); }
+        .nav-links { display: flex; gap: 24px; }
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--text); }
+
+        /* ========= Hero ========= */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 100px 48px 60px;
+            background: transparent;
+            overflow: hidden;
+        }
+        .hero-inner {
+            position: relative; z-index: 2;
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 60px;
+            align-items: center;
+        }
+
+        /* 左侧文字 */
+        .hero-text { text-align: left; }
+
+        /* 右侧头像 */
+        .hero-visual { position: relative; }
+        .hero-avatar {
+            width: 260px; height: 260px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid rgba(244, 114, 182, 0.3);
+            box-shadow: 0 0 40px rgba(244, 114, 182, 0.15), 0 0 80px rgba(124, 58, 237, 0.1);
+            position: relative;
+        }
+        .hero-avatar img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* 装饰小星星 */
+        .sparkle {
+            position: absolute;
+            width: 5px; height: 5px;
+            background: var(--accent-warm);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-warm), 0 0 16px rgba(251,191,36,0.3);
+            animation: twinkle 3s ease-in-out infinite;
+            z-index: 3;
+        }
+        .sparkle.s2 { background: #f472b6; box-shadow: 0 0 8px #f472b6, 0 0 16px rgba(244,114,182,0.3); }
+        .sparkle.s3 { background: #60a5fa; box-shadow: 0 0 8px #60a5fa, 0 0 16px rgba(96,165,250,0.3); }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.4); }
+        }
+
+        /* 问候语 - 非常大 */
+        .hero-greeting {
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 400;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+            letter-spacing: 4px;
+        }
+
+        /* 名字 + 粉色高亮 - 大 */
+        .hero-name {
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+            font-weight: 700;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+        .highlight-pink {
+            background: rgba(236, 72, 153, 0.15);
+            color: #f472b6;
+            padding: 2px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(236, 72, 153, 0.25);
+            display: inline-block;
+        }
+
+        /* 英文副标题 */
+        .hero-subtitle {
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: 1.25rem;
+            color: var(--text-dim);
+            font-weight: 400;
+            margin-bottom: 20px;
+        }
+
+        /* 练习时长 + 蓝色高亮 - 大 */
+        .hero-practice {
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: clamp(1.4rem, 3.5vw, 2rem);
+            font-weight: 500;
+            color: var(--text-dim);
+            margin-bottom: 24px;
+        }
+        .highlight-blue {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            padding: 2px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            margin: 0 4px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        /* 标签行 */
+        .hero-tagline {
+            font-size: 0.95rem;
+            color: var(--text);
+            font-weight: 500;
+            margin-bottom: 6px;
+            line-height: 1.7;
+        }
+        .hero-tagline-2 {
+            font-size: 0.88rem;
+            color: var(--text-dim);
+            font-weight: 300;
+            margin-bottom: 6px;
+            line-height: 1.7;
+        }
+        .hero-tagline-3 {
+            font-size: 1rem;
+            color: var(--text);
+            font-weight: 700;
+            margin-bottom: 28px;
+            letter-spacing: 1px;
+        }
+
+        /* flog 标语 */
+        .hero-flog {
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 400;
+            color: var(--text-faint);
+            margin-bottom: 28px;
+            font-style: italic;
+        }
+
+        /* More about me 按钮 - 白底黑字 */
+        .more-btn {
+            display: inline-block;
+            padding: 12px 32px;
+            background: #f0f0f5;
+            color: #0a0a0f;
+            border: none;
+            border-radius: 28px;
+            font-size: 0.92rem;
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            margin-bottom: 24px;
+            cursor: pointer;
+        }
+        .more-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(240, 240, 245, 0.2);
+            background: #fff;
+        }
+
+        /* 联系信息 */
+        .hero-contact {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--text-faint);
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .hero-contact span { color: var(--text-dim); }
+        .hero-contact a {
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .hero-contact a:hover { color: #f472b6; }
+
+        /* 滚动提示 */
+        .scroll-hint {
+            position: absolute;
+            bottom: 32px; left: 50%;
+            transform: translateX(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--text-faint);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .scroll-hint .line {
+            width: 32px; height: 1px;
+            background: linear-gradient(90deg, var(--text-faint), transparent);
+            animation: scrollLine 2.5s ease-in-out infinite;
+        }
+        @keyframes scrollLine {
+            0%, 100% { transform: scaleX(0.3); transform-origin: left; opacity: 0.3; }
+            50% { transform: scaleX(1); opacity: 0.8; }
+        }
+
+        /* ========= 主内容 ========= */
+        main { position: relative; z-index: 1; }
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 0 32px 120px;
+        }
+
+        /* 板块头 */
+        .sec-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 36px;
+            margin-top: 80px;
+        }
+        .sec-header .tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .sec-header .sep { color: var(--text-faint); }
+        .sec-header .desc {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-faint);
+            letter-spacing: 1px;
+        }
+        .sec-header .line {
+            flex: 1; height: 1px;
+            background: var(--border);
+        }
+        .sec-title {
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 32px;
+            letter-spacing: 1px;
+        }
+        .sec-title .accent { color: var(--accent-warm); }
+        .sec-title-italic {
+            font-family: 'Playfair Display', serif !important;
+            font-style: italic;
+            font-weight: 600;
+            font-size: 2.2rem;
+            letter-spacing: 0.5px;
+        }
+        .sec-title-italic em {
+            font-style: italic;
+            background: linear-gradient(135deg, #a855f7, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ========= 探索领域 · Editorial Index ========= */
+        .roles-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin-bottom: 80px;
+            border-top: 1px solid var(--border);
+        }
+        .role-card {
+            display: grid;
+            grid-template-columns: 90px 1fr auto;
+            align-items: center;
+            gap: 36px;
+            padding: 36px 28px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            background: transparent;
+        }
+        .role-card:nth-child(even) { background: rgba(255,255,255,0.015); }
+
+        /* white gradient sweep on hover */
+        .role-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04) 30%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.04) 70%, transparent);
+            transition: left 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .role-card:hover::before { left: 100%; }
+
+        /* left accent bar */
+        .role-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 3px; height: 100%;
+            background: var(--role-color, var(--accent));
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1;
+        }
+        .role-card:hover::after { transform: scaleY(1); }
+
+        .role-ai { --role-color: #a855f7; }
+        .role-photo { --role-color: #fbbf24; }
+        .role-media { --role-color: #06b6d4; }
+        .role-security { --role-color: #10b981; }
+
+        .role-num {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 4.5rem;
+            -webkit-text-stroke: 1.5px rgba(255,255,255,0.2);
+            color: transparent;
+            line-height: 0.9;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative; z-index: 1;
+        }
+        .role-card:hover .role-num {
+            -webkit-text-stroke: 1.5px var(--role-color);
+            color: var(--role-color);
+            transform: translateX(6px);
+        }
+
+        .role-body { position: relative; z-index: 1; min-width: 0; }
+        .role-cat {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.66rem;
+            color: var(--role-color, var(--accent));
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            opacity: 0.65;
+            transition: opacity 0.3s;
+        }
+        .role-card:hover .role-cat { opacity: 1; }
+
+        .role-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 600;
+            font-size: 1.9rem;
+            color: rgba(255,255,255,0.82);
+            margin-bottom: 4px;
+            line-height: 1.15;
+            transition: all 0.5s;
+        }
+        .role-card:hover .role-title {
+            color: #fff;
+            letter-spacing: 0.3px;
+        }
+        .role-subtitle {
+            font-family: 'Ma Shan Zheng', sans-serif;
+            font-size: 0.92rem;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+        }
+        .role-desc {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            color: var(--text-faint);
+            font-weight: 300;
+            line-height: 1.6;
+            max-width: 440px;
+            transition: color 0.4s;
+        }
+        .role-card:hover .role-desc { color: var(--text-dim); }
+
+        .role-cta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--text-faint);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            transition: all 0.5s;
+            position: relative; z-index: 1;
+        }
+        .role-card:hover .role-cta {
+            color: var(--role-color);
+            gap: 14px;
+        }
+        .role-cta-arrow {
+            font-size: 1.1rem;
+            transition: transform 0.3s;
+        }
+        .role-card:hover .role-cta-arrow { transform: translateX(4px); }
+
+        /* 旋转弹出图片 */
+        .role-popup {
+            position: absolute;
+            width: 100px; height: 100px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0;
+            transform: scale(0) rotate(0deg);
+            transition: opacity 0.3s;
+            overflow: hidden;
+        }
+        .role-popup.show {
+            opacity: 1;
+            animation: popupSpin 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .role-popup img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        @keyframes popupSpin {
+            0% { transform: scale(0) rotate(-180deg); }
+            60% { transform: scale(1.15) rotate(20deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        /* ========= 教育网格 ========= */
+        .edu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 80px;
+        }
+        .edu-cell {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px 24px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .edu-cell:hover { background: var(--surface-hover); border-color: var(--border-hover); }
+        .edu-cell .label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--text-faint);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        .edu-cell .value {
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .edu-cell .sub {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        /* ========= 作品展示 ========= */
+        .works-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 80px;
+        }
+        .work-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 24px 28px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s;
+        }
+        .work-item:hover {
+            background: var(--surface-hover);
+            border-color: var(--border-hover);
+            transform: translateX(4px);
+        }
+        .work-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: var(--text-faint);
+            min-width: 36px;
+        }
+        .work-item:hover .work-num { color: var(--accent); }
+        .work-body { flex: 1; }
+        .work-title {
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .work-desc {
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            font-weight: 300;
+        }
+        .work-date {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-faint);
+            white-space: nowrap;
+        }
+
+        /* ========= 鸣谢 ========= */
+        .thanks-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 40px 36px;
+            text-align: center;
+            margin-bottom: 80px;
+            transition: all 0.3s;
+        }
+        .thanks-card:hover { background: var(--surface-hover); }
+        .thanks-card .heart {
+            font-size: 1.6rem;
+            margin-bottom: 16px;
+        }
+        .thanks-card .text {
+            font-size: 0.95rem;
+            color: var(--text-dim);
+            font-weight: 300;
+            line-height: 1.8;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        .thanks-card .text strong {
+            color: var(--text);
+            font-weight: 500;
+        }
+        .thanks-photo {
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            margin-bottom: 80px;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .thanks-photo:hover {
+            border-color: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .thanks-photo img {
+            width: 100%;
+            display: block;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .thanks-photo:hover img { transform: scale(1.02); }
+
+        /* ========= 联系底部 ========= */
+        .contact-footer {
+            text-align: center;
+            padding: 40px 0 0;
+            border-top: 1px solid var(--border);
+        }
+        .contact-footer .label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--text-faint);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+        .contact-footer .info {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .contact-footer .info .pipe { color: var(--text-faint); }
+        .contact-footer .info a {
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .contact-footer .info a:hover { color: var(--accent-cyan); }
+        .copyright {
+            margin-top: 40px;
+            font-size: 0.76rem;
+            color: var(--text-faint);
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 1px;
+        }
+
+        /* ========= 关于我 ========= */
+        .about-section {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 48px;
+            margin-bottom: 96px;
+            align-items: start;
+        }
+        .welcome-en {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            color: var(--text-faint);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+        .welcome-title {
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 24px;
+            line-height: 1.3;
+        }
+        .welcome-title .name-highlight {
+            background: rgba(236, 72, 153, 0.15);
+            color: #f472b6;
+            padding: 2px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(236, 72, 153, 0.25);
+        }
+        .intro-text {
+            font-size: 0.95rem;
+            color: var(--text-dim);
+            line-height: 1.9;
+            font-weight: 300;
+            margin-bottom: 16px;
+        }
+
+        /* ID 卡片 */
+        .id-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .id-card:hover { border-color: var(--border-hover); }
+        .id-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #fbbf24, #f472b6, #60a5fa, #10b981);
+        }
+        .id-card-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .id-card-header span {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.66rem;
+            color: var(--text-faint);
+            letter-spacing: 2px;
+        }
+        .id-card-avatar {
+            width: 72px; height: 72px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto 16px;
+            border: 2px solid rgba(244,114,182,0.3);
+        }
+        .id-card-avatar img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        .id-card-name {
+            text-align: center;
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 16px;
+        }
+        .id-card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .id-card-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+        .id-card-tag.blue { color: #60a5fa; border-color: rgba(59,130,246,0.25); background: rgba(59,130,246,0.08); }
+        .id-card-tag.pink { color: #f472b6; border-color: rgba(236,72,153,0.25); background: rgba(236,72,153,0.08); }
+        .id-card-tag.green { color: #10b981; border-color: rgba(16,185,129,0.25); background: rgba(16,185,129,0.08); }
+        .id-card-no {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-faint);
+            text-align: center;
+            padding-top: 16px;
+            border-top: 1px dashed var(--border);
+        }
+
+        /* ========= 近日生活 ========= */
+        .recent-section { margin-bottom: 96px; }
+        .recent-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+        .recent-header .star { color: #fbbf24; font-size: 0.9rem; }
+        .recent-header .title {
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .recent-header .en {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-faint);
+            letter-spacing: 2px;
+        }
+        .recent-cards {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1fr;
+            gap: 0;
+            align-items: center;
+        }
+        .recent-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px 20px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .recent-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+        .recent-card.blue::before { background: #3b82f6; }
+        .recent-card.pink::before { background: #ec4899; }
+        .recent-card.green::before { background: #10b981; }
+        .recent-card:hover { transform: translateY(-4px); background: var(--surface-hover); }
+        .recent-card .card-icon {
+            font-size: 1.6rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+        .recent-card.blue .card-icon { color: #3b82f6; }
+        .recent-card.pink .card-icon { color: #f472b6; }
+        .recent-card.green .card-icon { color: #10b981; }
+        .recent-card .card-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.66rem;
+            color: var(--text-faint);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .recent-card .card-text {
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+        .recent-connector {
+            color: var(--text-faint);
+            font-size: 1.2rem;
+            padding: 0 4px;
+        }
+
+        /* ========= 地球Online ========= */
+        .game-section {
+            margin-bottom: 96px;
+            position: relative;
+            background:
+                repeating-linear-gradient(0deg, transparent, transparent 23px, rgba(124,58,237,0.04) 23px, rgba(124,58,237,0.04) 24px),
+                repeating-linear-gradient(90deg, transparent, transparent 23px, rgba(124,58,237,0.04) 23px, rgba(124,58,237,0.04) 24px),
+                linear-gradient(135deg, rgba(15,12,30,0.6), rgba(8,6,20,0.7));
+            border: 1px solid rgba(124,58,237,0.18);
+            border-radius: var(--radius);
+            padding: 44px 40px 40px;
+            overflow: hidden;
+        }
+        .game-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, #c084fc, #f472b6, #22c55e, #38bdf8);
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+        .game-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 36px;
+            flex-wrap: wrap;
+        }
+        .game-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.7rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+        }
+        .game-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: #c084fc;
+            padding: 5px 16px;
+            border: 1px solid rgba(192,132,252,0.3);
+            border-radius: 20px;
+            background: rgba(192,132,252,0.08);
+            letter-spacing: 0.5px;
+        }
+        .game-status {
+            margin-left: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: #22c55e;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .game-status::before {
+            content: '';
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+            animation: pulse-dot 1.8s ease-in-out infinite;
+        }
+        @keyframes pulse-dot { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+        }
+        .quest-panel {
+            border-radius: 16px;
+            padding: 28px 26px;
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .quest-panel:hover {
+            transform: translateY(-3px);
+        }
+        .quest-main {
+            border: 1.5px solid rgba(192,132,252,0.28);
+            background: linear-gradient(160deg, rgba(192,132,252,0.06), rgba(236,72,153,0.03));
+        }
+        .quest-main:hover {
+            box-shadow: 0 8px 32px rgba(192,132,252,0.12);
+        }
+        .quest-side {
+            border: 1.5px solid rgba(34,197,94,0.28);
+            background: linear-gradient(160deg, rgba(34,197,94,0.06), rgba(56,189,248,0.03));
+        }
+        .quest-side:hover {
+            box-shadow: 0 8px 32px rgba(34,197,94,0.12);
+        }
+        .quest-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .quest-main .quest-label {
+            color: #c084fc;
+            border: 1px solid rgba(192,132,252,0.3);
+            background: rgba(192,132,252,0.1);
+        }
+        .quest-side .quest-label {
+            color: #22c55e;
+            border: 1px solid rgba(34,197,94,0.3);
+            background: rgba(34,197,94,0.1);
+        }
+        .quest-item {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 22px;
+            position: relative;
+        }
+        .quest-item:last-child { margin-bottom: 0; }
+        .quest-item::before {
+            content: '';
+            position: absolute;
+            left: 9px; top: 24px; bottom: -26px;
+            border-left: 2px dashed rgba(255,255,255,0.1);
+        }
+        .quest-item:last-child::before { display: none; }
+        .quest-dot {
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            border: 2px solid;
+            flex-shrink: 0;
+            margin-top: 2px;
+            background: var(--bg);
+            z-index: 1;
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .quest-dot::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%,-50%);
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+        .quest-item:hover .quest-dot {
+            transform: scale(1.25);
+        }
+        .quest-main .quest-dot { border-color: #c084fc; }
+        .quest-main .quest-dot::after { background: #c084fc; box-shadow: 0 0 6px #c084fc; }
+        .quest-side .quest-dot { border-color: #22c55e; }
+        .quest-side .quest-dot::after { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+        .quest-body { flex: 1; min-width: 0; }
+        .quest-date {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.66rem;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .quest-main .quest-date {
+            color: #c084fc;
+            background: rgba(192,132,252,0.1);
+            border: 1px solid rgba(192,132,252,0.2);
+        }
+        .quest-side .quest-date {
+            color: #22c55e;
+            background: rgba(34,197,94,0.1);
+            border: 1px solid rgba(34,197,94,0.2);
+        }
+        .quest-text {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            line-height: 1.65;
+        }
+        @media (max-width: 768px) {
+            .game-section { padding: 32px 22px; }
+            .game-grid { grid-template-columns: 1fr; gap: 22px; }
+            .game-title { font-size: 1.4rem; }
+            .game-status { display: none; }
+        }
+
+        /* ========= 摄影作品集弹窗 ========= */
+        .photo-modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(5,5,16,0.82);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s;
+            padding: 24px;
+        }
+        .photo-modal.active { opacity: 1; pointer-events: auto; }
+        .photo-modal-content {
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 40px 36px;
+            max-width: 720px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: scale(0.96) translateY(10px);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 1;
+            box-shadow: none;
+        }
+        .photo-modal.active .photo-modal-content { transform: scale(1) translateY(0); }
+        .photo-modal-content::before { display: none; }
+        .photo-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            padding-left: 120px;
+        }
+        .photo-modal-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .photo-modal-subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: #fbbf24;
+            letter-spacing: 2px;
+        }
+        .photo-modal-close {
+            position: fixed;
+            top: 24px; left: 32px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            letter-spacing: 1px;
+            color: rgba(251,191,36,0.85);
+            cursor: pointer;
+            background: rgba(251,191,36,0.08);
+            border: 1px solid rgba(251,191,36,0.25);
+            border-radius: 24px;
+            padding: 12px 26px;
+            line-height: 1;
+            transition: all 0.25s;
+            z-index: 10001;
+        }
+        .photo-modal-close:hover {
+            color: #fff;
+            background: rgba(251,191,36,0.2);
+            border-color: rgba(251,191,36,0.5);
+        }
+        .photo-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+        .photo-showcase-item {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .photo-showcase-item:hover {
+            border-color: rgba(251,191,36,0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 32px rgba(251,191,36,0.1);
+        }
+        .photo-showcase-img-wrap {
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+        .photo-showcase-img {
+            width: 100%;
+            display: block;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .photo-showcase-item:hover .photo-showcase-img { transform: scale(1.03); }
+        .photo-showcase-body { padding: 28px 32px 32px; }
+        .photo-showcase-date {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.66rem;
+            color: #fbbf24;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+            display: inline-block;
+        }
+        .photo-showcase-quote {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.85);
+            line-height: 1.6;
+            margin-bottom: 16px;
+            position: relative;
+            padding-left: 16px;
+        }
+        .photo-showcase-quote::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 4px; bottom: 4px;
+            width: 2px;
+            background: linear-gradient(180deg, #fbbf24, #f472b6);
+            border-radius: 1px;
+        }
+        .photo-showcase-desc {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            line-height: 1.8;
+            margin-bottom: 14px;
+        }
+        .photo-showcase-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: rgba(255,255,255,0.9);
+            letter-spacing: 0.5px;
+            transition: color 0.3s;
+        }
+        .photo-showcase-item:hover .photo-showcase-title { color: #fff; }
+
+        /* 灯箱 */
+        .lightbox {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.88);
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            padding: 40px;
+        }
+        .lightbox.active { opacity: 1; pointer-events: auto; }
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: 12px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 20px; right: 28px;
+            font-size: 2rem;
+            color: rgba(255,255,255,0.6);
+            cursor: pointer;
+            transition: color 0.2s;
+            background: none;
+            border: none;
+        }
+        .lightbox-close:hover { color: #fff; }
+        .lightbox-caption {
+            position: absolute;
+            bottom: 24px; left: 0; right: 0;
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.88rem;
+        }
+
+        /* ========= AI项目库弹窗 ========= */
+        .project-modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(5,5,16,0.82);
+            z-index: 10000;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s;
+            padding: 80px 24px 40px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .project-modal::-webkit-scrollbar { display: none; }
+        .project-modal { scrollbar-width: none; -ms-overflow-style: none; }
+        .project-modal.active { opacity: 1; pointer-events: auto; }
+        #matrixRain {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+        #stickerRain { opacity: 0.85; }
+        #iconRain { opacity: 0.65; }
+        #heartRain { opacity: 0.75; }
+        .project-modal-content {
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            max-width: 1100px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.96) translateY(10px);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: visible;
+            position: relative;
+            z-index: 1;
+            box-shadow: none;
+            padding: 0 0 60px;
+        }
+        .project-modal.active .project-modal-content { transform: scale(1) translateY(0); }
+        .project-modal-content::before { display: none; }
+        .project-sections {
+            display: flex;
+            flex-direction: column;
+            gap: 48px;
+            padding: 0 36px;
+        }
+        .project-section-block {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .project-section-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.15rem;
+            color: #c084fc;
+            margin-bottom: 4px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(168,85,247,0.12);
+        }
+        .project-section-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            color: var(--text-faint);
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+        .cert-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .cert-item {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.02);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .cert-item:hover {
+            transform: translateY(-3px);
+            border-color: rgba(168,85,247,0.3);
+            box-shadow: 0 8px 32px rgba(168,85,247,0.1);
+        }
+        .cert-item img {
+            width: 100%;
+            display: block;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .cert-item:hover img { transform: scale(1.02); }
+        .cert-label {
+            padding: 24px 28px 28px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.66rem;
+            color: var(--text-dim);
+            line-height: 1.4;
+        }
+        .cert-label strong {
+            color: #c084fc;
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        .cert-label .cert-date {
+            display: inline-block;
+            margin-top: 6px;
+            color: rgba(168,85,247,0.7);
+            letter-spacing: 1px;
+        }
+        @media (max-width: 768px) {
+            .cert-gallery { gap: 24px; padding: 0 20px 24px; }
+            .cert-label { padding: 18px 20px 22px; }
+        }
+        @media (max-width: 768px) {
+            .project-sections { gap: 36px; padding: 0 20px; }
+            .project-modal { padding: 70px 16px 30px; }
+        }
+        .project-modal-header {
+            padding: 32px 36px 24px 120px;
+            border-bottom: 1px solid rgba(168,85,247,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .project-modal-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.8rem;
+            color: #fff;
+            margin-bottom: 2px;
+            text-shadow: 0 0 12px rgba(5,5,16,0.9), 0 2px 8px rgba(0,0,0,0.8);
+        }
+        .project-modal-header .pm-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.62rem;
+            color: #a855f7;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(5,5,16,0.9);
+        }
+        .project-modal-close {
+            position: fixed;
+            top: 24px; left: 32px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            letter-spacing: 1px;
+            color: rgba(168,85,247,0.85);
+            cursor: pointer;
+            background: rgba(168,85,247,0.08);
+            border: 1px solid rgba(168,85,247,0.25);
+            border-radius: 24px;
+            padding: 12px 26px;
+            line-height: 1;
+            transition: all 0.25s;
+            z-index: 10001;
+        }
+        .project-modal-close:hover {
+            color: #fff;
+            background: rgba(168,85,247,0.2);
+            border-color: rgba(168,85,247,0.5);
+        }
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .project-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 0;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+        .project-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(168,85,247,0.08), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s;
+        }
+        .project-item:hover::before { transform: translateX(100%); }
+        .project-item:hover {
+            background: rgba(168,85,247,0.06);
+            border-color: rgba(168,85,247,0.3);
+            transform: translateX(4px);
+        }
+        .project-item-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #a855f7;
+            min-width: 32px;
+            text-shadow: 0 0 10px rgba(5,5,16,0.9);
+        }
+        .project-item-info { flex: 1; }
+        .project-item-title {
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: 1.05rem;
+            color: var(--text);
+            margin-bottom: 4px;
+            text-shadow: 0 0 10px rgba(5,5,16,0.9);
+        }
+        .project-item-desc {
+            font-size: 0.8rem;
+            color: var(--text-faint);
+            text-shadow: 0 0 8px rgba(5,5,16,0.9);
+        }
+        .project-item-link {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: #60a5fa;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            max-width: 200px;
+            text-shadow: 0 0 8px rgba(5,5,16,0.9);
+        }
+        .project-item-arrow {
+            font-size: 1.2rem;
+            color: var(--text-faint);
+            transition: color 0.3s;
+        }
+        .project-item:hover .project-item-arrow { color: #a855f7; }
+
+        /* ========= 安全研究弹窗 ========= */
+        .security-modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(5,5,16,0.82);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s;
+            padding: 24px;
+        }
+        .security-modal.active { opacity: 1; pointer-events: auto; }
+        .security-modal-content {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            border-radius: 0;
+            max-width: 760px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: scale(0.96) translateY(10px);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 1;
+            padding: 40px 36px;
+        }
+        .security-modal.active .security-modal-content { transform: scale(1) translateY(0); }
+        .security-modal-content::before { display: none; }
+        .security-modal-close {
+            position: fixed;
+            top: 24px; left: 32px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            letter-spacing: 1px;
+            color: rgba(16,185,129,0.85);
+            cursor: pointer;
+            background: rgba(16,185,129,0.08);
+            border: 1px solid rgba(16,185,129,0.25);
+            border-radius: 24px;
+            padding: 12px 26px;
+            line-height: 1;
+            transition: all 0.25s;
+            z-index: 10001;
+        }
+        .security-modal-close:hover {
+            color: #fff;
+            background: rgba(16,185,129,0.2);
+            border-color: rgba(16,185,129,0.5);
+        }
+        .security-modal-header { margin-bottom: 36px; padding-left: 120px; }
+        .security-modal-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .security-modal-subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: #10b981;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .security-showcase {
+            display: flex;
+            flex-direction: column;
+            gap: 52px;
+        }
+        .sec-showcase-item {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .sec-showcase-item:hover {
+            border-color: rgba(16,185,129,0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 32px rgba(16,185,129,0.1);
+        }
+        .sec-showcase-img-wrap {
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+        .sec-showcase-img {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            object-position: top;
+            display: block;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .sec-showcase-item:hover .sec-showcase-img { transform: scale(1.03); }
+        .sec-showcase-body { padding: 28px 32px 32px; }
+        .sec-showcase-date {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.66rem;
+            color: #10b981;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+            display: inline-block;
+        }
+        .sec-showcase-desc {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.84rem;
+            color: var(--text-dim);
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+        .sec-showcase-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: rgba(255,255,255,0.9);
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+            transition: color 0.3s;
+        }
+        .sec-showcase-item:hover .sec-showcase-title { color: #fff; }
+
+        /* ========= 自媒体弹窗 ========= */
+        .media-modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(5,5,16,0.82);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s;
+            padding: 24px;
+        }
+        .media-modal.active { opacity: 1; pointer-events: auto; }
+        .media-modal-content {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            border-radius: 0;
+            max-width: 760px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: scale(0.96) translateY(10px);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 1;
+            padding: 40px 36px;
+        }
+        .media-modal.active .media-modal-content { transform: scale(1) translateY(0); }
+        .media-modal-content::before { display: none; }
+        .media-modal-close {
+            position: fixed;
+            top: 24px; left: 32px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            letter-spacing: 1px;
+            color: rgba(6,182,212,0.85);
+            cursor: pointer;
+            background: rgba(6,182,212,0.08);
+            border: 1px solid rgba(6,182,212,0.25);
+            border-radius: 24px;
+            padding: 12px 26px;
+            line-height: 1;
+            transition: all 0.25s;
+            z-index: 10001;
+        }
+        .media-modal-close:hover {
+            color: #fff;
+            background: rgba(6,182,212,0.2);
+            border-color: rgba(6,182,212,0.5);
+        }
+        .media-modal-header { margin-bottom: 36px; padding-left: 120px; }
+        .media-modal-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .media-modal-subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: #06b6d4;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .media-showcase {
+            display: flex;
+            flex-direction: column;
+            gap: 48px;
+        }
+        .media-showcase-item {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .media-showcase-item:hover {
+            border-color: rgba(6,182,212,0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 32px rgba(6,182,212,0.1);
+        }
+        .media-showcase-img-wrap {
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+        .media-showcase-img {
+            width: 100%;
+            display: block;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .media-showcase-item:hover .media-showcase-img { transform: scale(1.03); }
+        .media-showcase-body { padding: 32px 36px 36px; }
+        .media-showcase-date {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.66rem;
+            color: #06b6d4;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+        .media-showcase-quote {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.15rem;
+            color: rgba(255,255,255,0.85);
+            line-height: 1.6;
+            margin-bottom: 18px;
+            position: relative;
+            padding-left: 16px;
+        }
+        .media-showcase-quote::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 4px; bottom: 4px;
+            width: 2px;
+            background: linear-gradient(180deg, #06b6d4, #818cf8);
+            border-radius: 1px;
+        }
+        .media-showcase-desc {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+        .media-showcase-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: rgba(255,255,255,0.9);
+            letter-spacing: 0.5px;
+            transition: color 0.3s;
+        }
+        .media-showcase-item:hover .media-showcase-title { color: #fff; }
+        .media-quote-banner {
+            text-align: center;
+            padding: 32px 20px;
+            margin-bottom: 12px;
+        }
+        .media-quote-banner-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, #06b6d4, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.6;
+        }
+
+        /* ========= 联系我 ========= */
+        .contact-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 600;
+            font-size: 2rem;
+            background: linear-gradient(135deg, #f472b6, #a855f7, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+            display: inline-block;
+        }
+        .contact-subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.66rem;
+            color: var(--text-faint);
+            letter-spacing: 3px;
+            margin-bottom: 24px;
+        }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(2, auto);
+            gap: 20px 28px;
+            margin-bottom: 56px;
+            position: relative;
+        }
+        .contact-grid::before {
+            content: '★ ✦ ★';
+            position: absolute;
+            top: -16px; right: 0;
+            font-size: 0.7rem;
+            color: #fbbf24;
+            letter-spacing: 6px;
+            opacity: 0.5;
+        }
+        .contact-card {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            border: 2.5px solid #000;
+            box-shadow: 3px 3px 0 #4A7BF7, 6px 6px 0 rgba(0,0,0,0.8);
+            transition: all 0.25s;
+            cursor: pointer;
+            position: relative;
+            text-decoration: none;
+        }
+        .contact-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 5px 5px 0 #4A7BF7, 10px 10px 0 rgba(0,0,0,0.8);
+        }
+        .contact-card:active {
+            transform: translate(3px, 3px);
+            box-shadow: 0 0 0 #4A7BF7, 0 0 0 rgba(0,0,0,0.8);
+        }
+        .contact-card img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+        .contact-label {
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* 模态弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background: #1a1a2e;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+            position: relative;
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            border-radius: 20px 20px 0 0;
+        }
+        .modal-content.wechat::before { background: linear-gradient(90deg, #07C160, #34d399); }
+        .modal-content.qq::before { background: linear-gradient(90deg, #3b82f6, #8b5cf6); }
+        .modal-content.douyin::before { background: linear-gradient(90deg, #ec4899, #f472b6); }
+        .modal-content.xhs::before { background: linear-gradient(90deg, #FF2442, #ff6b81); }
+        .modal-close {
+            position: absolute;
+            top: 12px; right: 16px;
+            font-size: 1.4rem;
+            color: var(--text-faint);
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+            background: none;
+            border: none;
+            padding: 4px;
+        }
+        .modal-close:hover { color: var(--text); }
+        .modal-title {
+            font-family: 'Ma Shan Zheng', 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .modal-subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-faint);
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+        .modal-qr {
+            width: 240px;
+            height: 240px;
+            margin: 0 auto 20px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .modal-qr img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .modal-id {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            display: inline-block;
+        }
+        .modal-hint {
+            font-size: 0.78rem;
+            color: var(--text-faint);
+            margin-top: 16px;
+        }
+
+        /* ========= 滚动渐入 ========= */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ========= 响应式 ========= */
+        @media (max-width: 900px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                text-align: center;
+            }
+            .hero-text { text-align: center; }
+            .hero-visual { display: flex; justify-content: center; }
+            .hero-contact { justify-content: center; }
+        }
+        @media (max-width: 768px) {
+            .nav { padding: 14px 20px; }
+            .nav-links { gap: 16px; }
+            .hero { padding: 80px 20px 60px; }
+            .container { padding: 0 20px 80px; }
+            .hero-greeting { font-size: 2rem; }
+            .hero-avatar { width: 180px; height: 180px; }
+            .about-section { grid-template-columns: 1fr; gap: 32px; }
+            .recent-cards { grid-template-columns: 1fr; gap: 12px; }
+            .recent-connector { display: none; }
+            .game-grid { grid-template-columns: 1fr; }
+            .photo-gallery { grid-template-columns: repeat(2, 1fr); }
+            .roles-grid { gap: 0; }
+            .role-card { grid-template-columns: 60px 1fr auto; gap: 20px; padding: 28px 20px; }
+            .role-num { font-size: 3rem; }
+            .role-title { font-size: 1.5rem; }
+            .sec-title-italic { font-size: 1.7rem; }
+            .edu-grid { grid-template-columns: 1fr; gap: 12px; }
+            .work-item { flex-wrap: wrap; gap: 12px; }
+            .work-date { width: 100%; }
+            .sec-title { font-size: 1.4rem; }
+            .security-modal-content { padding: 32px 24px; }
+            .security-modal-title { font-size: 1.6rem; }
+            .sec-showcase-title { font-size: 1.3rem; }
+            .security-showcase { gap: 36px; }
+            .photo-modal-header, .project-modal-header, .security-modal-header, .media-modal-header { padding-left: 100px; }
+            .photo-modal-close, .project-modal-close, .security-modal-close, .media-modal-close { padding: 10px 22px; font-size: 1.05rem; }
+        }
+        @media (max-width: 480px) {
+            .nav-links { display: none; }
+            .hero-greeting { font-size: 1.6rem; }
+            .hero-name { font-size: 1.6rem; }
+            .hero-subtitle { font-size: 1rem; }
+            .hero-practice { font-size: 1.3rem; }
+            .hero-avatar { width: 140px; height: 140px; }
+            .hero-flog { font-size: 0.85rem; }
+            .hero-contact { font-size: 0.64rem; gap: 6px; }
+            .hero-tagline-2 { display: none; }
+            .more-btn { padding: 10px 24px; font-size: 0.82rem; }
+            .photo-gallery { grid-template-columns: 1fr; }
+            .contact-title { font-size: 1.6rem; }
+            .contact-card { width: 48px; height: 48px; border-width: 2px; box-shadow: 2px 2px 0 #4A7BF7, 4px 4px 0 rgba(0,0,0,0.8); }
+            .contact-card img { width: 34px; height: 34px; }
+            .contact-grid { gap: 16px 20px; }
+            .role-card { grid-template-columns: 44px 1fr; gap: 14px; padding: 22px 16px; }
+            .role-num { font-size: 2.2rem; }
+            .role-title { font-size: 1.2rem; }
+            .role-cta { display: none; }
+            .sec-title-italic { font-size: 1.4rem; }
+            .thanks-card { padding: 28px 22px; }
+            .security-modal-content { padding: 24px 16px; }
+            .security-modal-title { font-size: 1.4rem; }
+            .sec-showcase-title { font-size: 1.1rem; }
+            .sec-showcase-body { padding: 16px 18px 18px; }
+            .security-showcase { gap: 32px; }
+            .photo-modal-header, .project-modal-header, .security-modal-header, .media-modal-header { padding-left: 85px; }
+            .photo-modal-close, .project-modal-close, .security-modal-close, .media-modal-close { padding: 8px 18px; font-size: 0.95rem; }
+            .photo-modal-content, .media-modal-content { padding: 32px 20px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            .reveal { opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container" aria-hidden="true"></div>
+    <canvas id="starRainBg" aria-hidden="true"></canvas>
+
+    <!-- 导航 -->
+    <nav class="nav" id="nav">
+        <div class="nav-brand">刘芝艺 // PORTFOLIO</div>
+        <div class="nav-links">
+            <a href="#about">关于</a>
+            <a href="#contact-me">联系</a>
+            <a href="#roles">项目</a>
+            <a href="#education">教育</a>
+            <a href="#thanks">鸣谢</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero" id="top">
+        <div class="hero-inner">
+
+            <!-- 装饰小星星 -->
+            <span class="sparkle" style="top:12%;left:8%;"></span>
+            <span class="sparkle s2" style="top:20%;left:42%;animation-delay:0.5s;"></span>
+            <span class="sparkle s3" style="top:60%;left:5%;animation-delay:1s;"></span>
+            <span class="sparkle" style="bottom:20%;right:35%;animation-delay:1.5s;"></span>
+            <span class="sparkle s2" style="top:8%;right:20%;animation-delay:2s;"></span>
+            <span class="sparkle s3" style="bottom:30%;right:8%;animation-delay:0.8s;"></span>
+
+            <!-- 文字 -->
+            <div class="hero-text">
+                <p class="hero-greeting">我是</p>
+
+                <h1 class="hero-name">
+                    <span class="highlight-pink">刘芝艺</span>，
+                </h1>
+
+                <p class="hero-subtitle">A Creative Coder,</p>
+
+                <p class="hero-practice">
+                    练习时长<span class="highlight-blue">准大一</span>
+                </p>
+
+                <p class="hero-tagline">
+                    AI应用狂热者 | 视觉艺术追求者 | 编程与网安探索者 | 脑洞小说创作者
+                </p>
+                <p class="hero-tagline-2">
+                    Code by day, Stories by night. 在代码与文字的交织中探索无限可能。
+                </p>
+                <p class="hero-tagline-3">
+                    A PASSIONATE CREATOR!!!
+                </p>
+
+                <p class="hero-flog">"我自渡，彼方尚有荣光在"</p>
+
+                <a href="#roles" class="more-btn">More about me →</a>
+
+                <div class="hero-contact">
+                    <a href="tel:19151911552">TEL: 19151911552</a>
+                    <span>|</span>
+                    <a href="weixin://" title="微信号: wxid_krnnkixfno0g12" onclick="navigator.clipboard.writeText('wxid_krnnkixfno0g12');return false;">WeChat: wxid_krnnkixfno0g12</a>
+                    <span>|</span>
+                    <a href="mailto:Dcxandlzy@qq.com">E-mail: Dcxandlzy@qq.com</a>
+                </div>
+            </div>
+
+            <!-- 右侧：头像 -->
+            <div class="hero-visual">
+                <div class="hero-avatar">
+                    <img src="avatar.jpg" alt="刘芝艺的头像">
+                </div>
+            </div>
+
+        </div>
+        <div class="scroll-hint">
+            <span class="line"></span>
+            向下探索
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+
+            <!-- 关于我 -->
+            <section id="about" class="reveal">
+                <div class="sec-header">
+                    <span class="tag">ABOUT</span>
+                    <span class="sep">//</span>
+                    <span class="desc">ABOUT_ME</span>
+                    <span class="line"></span>
+                </div>
+                <h2 class="sec-title">关于我<span class="accent">.</span></h2>
+
+                <div class="about-section">
+                    <div class="about-left">
+                        <p class="welcome-en">Welcome to</p>
+                        <h3 class="welcome-title"><span class="name-highlight">刘芝艺</span>的世界！</h3>
+                        <p class="intro-text">
+                            08年出生于湖南，现就读于湖南工程学院网络工程专业。
+                            从小对技术充满好奇，喜欢用代码实现奇思妙想。
+                        </p>
+                        <p class="intro-text">
+                            AI应用狂热者，视觉艺术追求者，编程与网安探索者，脑洞小说创作者。
+                            白天写代码，晚上写故事，在技术与文字的交织中探索无限可能。
+                        </p>
+                        <p class="intro-text">
+                            相信"我自渡，彼方尚有荣光在"——
+                            保持热爱，奔赴山海，用技术实现创意，用故事重塑边界。
+                        </p>
+                    </div>
+
+                    <div class="id-card">
+                        <div class="id-card-header">
+                            <span>ID CARD</span>
+                            <span>No.001</span>
+                        </div>
+                        <div class="id-card-avatar">
+                            <img src="avatar.jpg" alt="刘芝艺">
+                        </div>
+                        <div class="id-card-name">刘芝艺</div>
+                        <div class="id-card-tags">
+                            <span class="id-card-tag blue">网络工程</span>
+                            <span class="id-card-tag pink">AI应用狂热者</span>
+                            <span class="id-card-tag green">准大一新生</span>
+                        </div>
+                        <div class="id-card-no">ID: LZY-2008-0V1</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 近日生活 -->
+            <section id="recent" class="reveal recent-section">
+                <div class="recent-header">
+                    <span class="star">✦</span>
+                    <span class="title">近日生活</span>
+                    <span class="en">RECENT UPDATES</span>
+                    <span class="star">✦</span>
+                </div>
+
+                <div class="recent-cards">
+                    <div class="recent-card blue">
+                        <span class="card-icon">📖</span>
+                        <div class="card-label">最近在读</div>
+                        <div class="card-text">《AI编程入门》<br>探索AI与代码的协作</div>
+                    </div>
+                    <span class="recent-connector">⇢</span>
+                    <div class="recent-card pink">
+                        <span class="card-icon">🎬</span>
+                        <div class="card-label">最近在刷</div>
+                        <div class="card-text">Three.js 粒子特效<br>沉浸式3D视觉教程</div>
+                    </div>
+                    <span class="recent-connector">⇢</span>
+                    <div class="recent-card green">
+                        <span class="card-icon">💡</span>
+                        <div class="card-label">最近感兴趣</div>
+                        <div class="card-text">AI + 编程<br>用AI赋能个人创作</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 地球Online -->
+            <section id="game" class="reveal">
+                <div class="game-section">
+                    <div class="game-header">
+                        <h3 class="game-title">Earth Online</h3>
+                        <span class="game-tag">开放游戏进度</span>
+                        <span class="game-status">ONLINE</span>
+                    </div>
+
+                    <div class="game-grid">
+                        <div class="quest-panel quest-main">
+                            <span class="quest-label">◆ 主线任务 / Main Quest</span>
+                            <div class="quest-item">
+                                <div class="quest-dot"></div>
+                                <div class="quest-body">
+                                    <div class="quest-date">2026.09</div>
+                                    <div class="quest-text">入学湖南工程学院，网络工程专业，正式开启大学篇章</div>
+                                </div>
+                            </div>
+                            <div class="quest-item">
+                                <div class="quest-dot"></div>
+                                <div class="quest-body">
+                                    <div class="quest-date">2026.08</div>
+                                    <div class="quest-text">上线个人网站，用AI+编程构建自己的数字空间</div>
+                                </div>
+                            </div>
+                            <div class="quest-item">
+                                <div class="quest-dot"></div>
+                                <div class="quest-body">
+                                    <div class="quest-date">进行中</div>
+                                    <div class="quest-text">AI音乐创作 — 用 Suno/Udio 探索提示词驱动的旋律生成与歌词编排</div>
+                                </div>
+                            </div>
+                            <div class="quest-item">
+                                <div class="quest-dot"></div>
+                                <div class="quest-body">
+                                    <div class="quest-date">进行中</div>
+                                    <div class="quest-text">46级英语 &amp; 雅思学习 — 系统备考 CET-4/6 与 IELTS，词汇·听力·口语·写作</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="quest-panel quest-side">
+                            <span class="quest-label">◇ 支线任务 / Side Quest</span>
+                            <div class="quest-item">
+                                <div class="quest-dot"></div>
+                                <div class="quest-body">
+                                    <div class="quest-date">2026.07</div>
+                                    <div class="quest-text">开始AI编程探索，学习用AI工具构建创意项目</div>
+                                </div>
+                            </div>
+                            <div class="quest-item">
+                                <div class="quest-dot"></div>
+                                <div class="quest-body">
+                                    <div class="quest-date">持续中</div>
+                                    <div class="quest-text">脑洞小说创作 · 摄影记录 · 网络安全学习</div>
+                                </div>
+                            </div>
+                            <div class="quest-item">
+                                <div class="quest-dot"></div>
+                                <div class="quest-body">
+                                    <div class="quest-date">进行中</div>
+                                    <div class="quest-text">破解付费音乐 — 研究 DRM 保护、API 逆向与音频流解析</div>
+                                </div>
+                            </div>
+                            <div class="quest-item">
+                                <div class="quest-dot"></div>
+                                <div class="quest-body">
+                                    <div class="quest-date">进行中</div>
+                                    <div class="quest-text">摄影PS &amp; PPT制作 — 学习 Photoshop 后期调色与 PPT 设计排版</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 联系我 -->
+            <section id="contact-me" class="reveal">
+                <div class="sec-header">
+                    <span class="tag">CONTACT</span>
+                    <span class="sep">//</span>
+                    <span class="desc">CONTACT_ME</span>
+                    <span class="line"></span>
+                </div>
+                <div class="contact-title">Call me, baby</div>
+                <div class="contact-subtitle">SCAN TO CONNECT</div>
+
+                <div class="contact-grid">
+                    <div style="text-align:center">
+                        <div class="contact-card wechat" onclick="openModal('wechat')" title="微信">
+                            <img src="icon-wechat.jpg" alt="微信">
+                        </div>
+                        <div class="contact-label">微信</div>
+                    </div>
+                    <div style="text-align:center">
+                        <div class="contact-card qq" onclick="openModal('qq')" title="QQ">
+                            <img src="icon-qq.jpg" alt="QQ">
+                        </div>
+                        <div class="contact-label">QQ</div>
+                    </div>
+                    <div style="text-align:center">
+                        <div class="contact-card douyin" onclick="openModal('douyin')" title="抖音">
+                            <img src="icon-douyin.jpg" alt="抖音">
+                        </div>
+                        <div class="contact-label">抖音</div>
+                    </div>
+                    <div style="text-align:center">
+                        <div class="contact-card xhs" onclick="openModal('xhs')" title="小红书">
+                            <img src="icon-xhs.jpg" alt="小红书">
+                        </div>
+                        <div class="contact-label">小红书</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 项目经历 -->
+            <section id="roles" class="reveal">
+                <div class="sec-header">
+                    <span class="tag">ROLES</span>
+                    <span class="sep">//</span>
+                    <span class="desc">PROJECT_EXPERIENCE</span>
+                    <span class="line"></span>
+                </div>
+                <h2 class="sec-title sec-title-italic">Fields of <em>Exploration</em><span class="accent">.</span></h2>
+
+                <div class="roles-grid">
+                    <a href="javascript:void(0)" class="role-card role-ai" onclick="openProjectModal()">
+                        <div class="role-num">01</div>
+                        <div class="role-body">
+                            <div class="role-cat">AI Development</div>
+                            <div class="role-title">Code &amp; Intelligence</div>
+                            <div class="role-subtitle">AI+编程开发者</div>
+                            <div class="role-desc">用 AI 赋能开发流程，从智能辅助到自动化构建</div>
+                        </div>
+                        <div class="role-cta">Explore <span class="role-cta-arrow">&rarr;</span></div>
+                        <div class="role-popup"><img src="AI1.png" alt=""></div>
+                    </a>
+                    <a href="javascript:void(0)" class="role-card role-photo" onclick="openPhotoGallery()">
+                        <div class="role-num">02</div>
+                        <div class="role-body">
+                            <div class="role-cat">Visual Art</div>
+                            <div class="role-title">Light &amp; Capture</div>
+                            <div class="role-subtitle">摄影创作者</div>
+                            <div class="role-desc">用镜头捕捉光影，记录值得珍藏的瞬间</div>
+                        </div>
+                        <div class="role-cta">Portfolio <span class="role-cta-arrow">&rarr;</span></div>
+                        <div class="role-popup"><img src="AI1.png" alt=""></div>
+                    </a>
+                    <a href="javascript:void(0)" class="role-card role-media" onclick="openMediaModal()">
+                        <div class="role-num">03</div>
+                        <div class="role-body">
+                            <div class="role-cat">Content &amp; Media</div>
+                            <div class="role-title">Voice &amp; Echo</div>
+                            <div class="role-subtitle">自媒体创作者</div>
+                            <div class="role-desc">分享技术见解与创意灵感，构建内容生态</div>
+                        </div>
+                        <div class="role-cta">Browse <span class="role-cta-arrow">&rarr;</span></div>
+                        <div class="role-popup"><img src="AI1.png" alt=""></div>
+                    </a>
+                    <a href="javascript:void(0)" class="role-card role-security" onclick="openSecurityModal()">
+                        <div class="role-num">04</div>
+                        <div class="role-body">
+                            <div class="role-cat">Cybersecurity</div>
+                            <div class="role-title">Guard &amp; Shield</div>
+                            <div class="role-subtitle">网络安全守卫者</div>
+                            <div class="role-desc">探索攻防技术，守护数字世界的安全边界</div>
+                        </div>
+                        <div class="role-cta">Research <span class="role-cta-arrow">&rarr;</span></div>
+                        <div class="role-popup"><img src="AI1.png" alt=""></div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- 教育经历 -->
+            <section id="education" class="reveal">
+                <div class="sec-header">
+                    <span class="tag">EDUCATION</span>
+                    <span class="sep">//</span>
+                    <span class="desc">ACADEMIC_PARAMETERS</span>
+                    <span class="line"></span>
+                </div>
+                <h2 class="sec-title">求学之路<span class="accent">.</span></h2>
+
+                <div class="edu-grid">
+                    <div class="edu-cell">
+                        <div class="label">院校</div>
+                        <div class="value">湖南工程学院</div>
+                    </div>
+                    <div class="edu-cell">
+                        <div class="label">专业</div>
+                        <div class="value">网络工程</div>
+                        <div class="sub">本科</div>
+                    </div>
+                    <div class="edu-cell">
+                        <div class="label">阶段</div>
+                        <div class="value">准大一</div>
+                        <div class="sub">即将入学</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 鸣谢 -->
+            <section id="thanks" class="reveal">
+                <div class="sec-header">
+                    <span class="tag">SPECIAL_THANKS</span>
+                    <span class="sep">//</span>
+                    <span class="desc">GRATITUDE</span>
+                    <span class="line"></span>
+                </div>
+                <h2 class="sec-title">特别鸣谢<span class="accent">.</span></h2>
+
+                <div class="thanks-photo" onclick="openLightbox('thanks-wavepeak.png', '浪尖儿 WavePeak Elite')">
+                    <img src="thanks-wavepeak.png" alt="浪尖儿 WavePeak Elite" loading="lazy">
+                </div>
+
+                <div class="thanks-card">
+                    <div class="heart">🙏</div>
+                    <p class="text">
+                        在这里特别感谢<strong>浪尖社区</strong>给予我的支持和提供学习的机会——
+                        <br>知命不惧，日日自新。我相信我一定会更加努力。
+                    </p>
+                </div>
+            </section>
+
+            <!-- 联系 -->
+            <section id="contact" class="reveal">
+                <div class="sec-header">
+                    <span class="tag">CONTACT</span>
+                    <span class="sep">//</span>
+                    <span class="desc">CONNECT</span>
+                    <span class="line"></span>
+                </div>
+
+                <div class="contact-footer">
+                    <p class="label">如需进一步沟通，欢迎随时联系</p>
+                    <div class="info">
+                        <a href="tel:19151911552">TEL: 19151911552</a>
+                        <span class="pipe">|</span>
+                        <a href="weixin://" title="微信号: wxid_krnnkixfno0g12" onclick="navigator.clipboard.writeText('wxid_krnnkixfno0g12');return false;">WeChat: wxid_krnnkixfno0g12</a>
+                        <span class="pipe">|</span>
+                        <a href="mailto:Dcxandlzy@qq.com">E-mail: Dcxandlzy@qq.com</a>
+                    </div>
+                    <div class="copyright">© 2026 刘芝艺 · 我自渡，彼方尚有荣光在</div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Three.js 核心 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 100;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const starCount = 5000;
+        const geo = new THREE.BufferGeometry();
+        const pos = new Float32Array(starCount * 3);
+        const colors = new Float32Array(starCount * 3);
+        const sizes = new Float32Array(starCount);
+
+        const cInner = new THREE.Color('#8a2be2');
+        const cOuter = new THREE.Color('#00d2ff');
+
+        for (let i = 0; i < starCount; i++) {
+            const i3 = i * 3;
+            const r = Math.random() * 300;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+
+            pos[i3] = r * Math.sin(phi) * Math.cos(theta);
+            pos[i3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+            pos[i3 + 2] = r * Math.cos(phi);
+
+            const mix = cInner.clone().lerp(cOuter, r / 300);
+            colors[i3] = mix.r; colors[i3 + 1] = mix.g; colors[i3 + 2] = mix.b;
+            sizes[i] = Math.random() * 2 + 0.5;
+        }
+
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+        const mat = new THREE.ShaderMaterial({
+            uniforms: { uTime: { value: 0 }, uScroll: { value: 0 } },
+            vertexShader: `
+                attribute float size;
+                varying vec3 vColor;
+                uniform float uTime;
+                uniform float uScroll;
+                void main(){
+                    vColor = color;
+                    vec3 p = position;
+                    p.y += uScroll * (position.z / 300.0) * 0.5;
+                    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+                    float pulse = sin(uTime * 1.0 + position.x * 0.05) * 0.5 + 0.5;
+                    gl_PointSize = size * (150.0 / -mv.z) * (0.8 + pulse * 0.2);
+                    gl_Position = projectionMatrix * mv;
+                }
+            `,
+            fragmentShader: `
+                varying vec3 vColor;
+                void main(){
+                    float d = length(gl_PointCoord - 0.5);
+                    if(d > 0.5) discard;
+                    float glow = 1.0 - (d * 2.0);
+                    gl_FragColor = vec4(vColor * glow, glow * 0.8);
+                }
+            `,
+            transparent: true,
+            vertexColors: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+
+        const stars = new THREE.Points(geo, mat);
+        scene.add(stars);
+
+        // === 闪动星星 Twinkle Stars ===
+        const twinkleCount = 450;
+        const twGeo = new THREE.BufferGeometry();
+        const twPos = new Float32Array(twinkleCount * 3);
+        const twColors = new Float32Array(twinkleCount * 3);
+        const twSizes = new Float32Array(twinkleCount);
+        const twPhases = new Float32Array(twinkleCount);
+        const twSpeeds = new Float32Array(twinkleCount);
+
+        const twinklePalette = [
+            new THREE.Color('#ffffff'),
+            new THREE.Color('#b0d0ff'),
+            new THREE.Color('#fff4e0'),
+            new THREE.Color('#ffd966'),
+            new THREE.Color('#e0c0ff'),
+        ];
+
+        for (let i = 0; i < twinkleCount; i++) {
+            const i3 = i * 3;
+            const r = 120 + Math.random() * 220;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+
+            twPos[i3] = r * Math.sin(phi) * Math.cos(theta);
+            twPos[i3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+            twPos[i3 + 2] = r * Math.cos(phi);
+
+            const c = twinklePalette[Math.floor(Math.random() * twinklePalette.length)];
+            twColors[i3] = c.r; twColors[i3 + 1] = c.g; twColors[i3 + 2] = c.b;
+
+            twSizes[i] = Math.random() * 3 + 2;
+            twPhases[i] = Math.random() * Math.PI * 2;
+            twSpeeds[i] = 0.4 + Math.random() * 2.6;
+        }
+
+        twGeo.setAttribute('position', new THREE.BufferAttribute(twPos, 3));
+        twGeo.setAttribute('color', new THREE.BufferAttribute(twColors, 3));
+        twGeo.setAttribute('size', new THREE.BufferAttribute(twSizes, 1));
+        twGeo.setAttribute('aPhase', new THREE.BufferAttribute(twPhases, 1));
+        twGeo.setAttribute('aSpeed', new THREE.BufferAttribute(twSpeeds, 1));
+
+        const twMat = new THREE.ShaderMaterial({
+            uniforms: { uTime: { value: 0 }, uScroll: { value: 0 } },
+            vertexShader: `
+                attribute float size;
+                attribute float aPhase;
+                attribute float aSpeed;
+                varying vec3 vColor;
+                varying float vBrightness;
+                varying float vPhase;
+                uniform float uTime;
+                uniform float uScroll;
+                void main() {
+                    vColor = color;
+                    vPhase = aPhase;
+                    vec3 p = position;
+                    p.y += uScroll * (position.z / 300.0) * 0.5;
+
+                    float t = uTime * aSpeed + aPhase;
+                    float wave1 = sin(t) * 0.5 + 0.5;
+                    float wave2 = sin(t * 2.3 + 1.7) * 0.5 + 0.5;
+                    float wave3 = sin(t * 5.7 + 0.3) * 0.5 + 0.5;
+
+                    float spike = pow(wave1 * wave2, 2.5);
+                    float micro = wave3 * 0.15;
+
+                    vBrightness = 0.08 + spike * 0.92 + micro;
+
+                    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+                    float pointSize = size * (300.0 / -mv.z) * (0.3 + vBrightness * 2.8);
+                    gl_PointSize = pointSize;
+                    gl_Position = projectionMatrix * mv;
+                }
+            `,
+            fragmentShader: `
+                varying vec3 vColor;
+                varying float vBrightness;
+                varying float vPhase;
+                uniform float uTime;
+
+                void main() {
+                    vec2 uv = gl_PointCoord - 0.5;
+                    float r = length(uv);
+                    if (r > 0.5) discard;
+
+                    // 每颗星独立缓慢旋转
+                    float rot = uTime * 0.4 + vPhase;
+                    float ca = cos(rot);
+                    float sa = sin(rot);
+                    vec2 ruv = vec2(uv.x * ca - uv.y * sa, uv.x * sa + uv.y * ca);
+
+                    // 五角星 SDF
+                    float angle = atan(ruv.y, ruv.x);
+                    float n = 5.0;
+                    float innerR = 0.38;
+                    float starR = (innerR + (1.0 - innerR) * abs(cos(angle * n * 0.5))) * 0.46;
+
+                    float dist = r - starR;
+
+                    // 星体
+                    float star = 1.0 - smoothstep(-0.015, 0.015, dist);
+                    // 外发光
+                    float glow = exp(-max(dist, 0.0) * 16.0);
+
+                    // 闪烁光芒（峰值时出现十字光）
+                    float hRay = (1.0 - smoothstep(0.0, 0.035, abs(uv.y))) * (1.0 - smoothstep(0.0, 0.48, abs(uv.x)));
+                    float vRay = (1.0 - smoothstep(0.0, 0.035, abs(uv.x))) * (1.0 - smoothstep(0.0, 0.48, abs(uv.y)));
+                    float rays = (hRay + vRay) * pow(vBrightness, 2.5) * 0.4;
+
+                    float alpha = star * vBrightness + glow * vBrightness * 0.35 + rays;
+                    if (alpha < 0.01) discard;
+
+                    gl_FragColor = vec4(vColor * (0.5 + vBrightness * 0.5), alpha);
+                }
+            `,
+            transparent: true,
+            vertexColors: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+
+        const twinkleStars = new THREE.Points(twGeo, twMat);
+        scene.add(twinkleStars);
+
+        // === 星云 Nebula ===
+        const nebGeo = new THREE.PlaneGeometry(320, 320);
+        const nebMat = new THREE.ShaderMaterial({
+            uniforms: { uTime: { value: 0 } },
+            vertexShader: `
+                varying vec2 vUv;
+                void main() {
+                    vUv = uv;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `,
+            fragmentShader: `
+                varying vec2 vUv;
+                uniform float uTime;
+
+                float hash(vec2 p) {
+                    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+                }
+                float noise(vec2 p) {
+                    vec2 i = floor(p);
+                    vec2 f = fract(p);
+                    f = f * f * (3.0 - 2.0 * f);
+                    return mix(
+                        mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+                        f.y
+                    );
+                }
+                float fbm(vec2 p) {
+                    float v = 0.0;
+                    float a = 0.5;
+                    for (int i = 0; i < 6; i++) {
+                        v += a * noise(p);
+                        p *= 2.0;
+                        a *= 0.5;
+                    }
+                    return v;
+                }
+
+                void main() {
+                    vec2 uv = vUv - 0.5;
+                    float r = length(uv) * 2.0;
+                    float angle = atan(uv.y, uv.x);
+                    if (r > 1.0) discard;
+
+                    float t = uTime * 0.035;
+
+                    // 缓慢旋转坐标
+                    float rotA = angle + t * 0.6;
+                    vec2 rotUv = vec2(cos(rotA), sin(rotA)) * r;
+
+                    // === 双层域扭曲 ===
+                    vec2 q = vec2(
+                        fbm(rotUv * 2.2 + t),
+                        fbm(rotUv * 2.2 + vec2(5.2, 1.3) - t)
+                    );
+
+                    vec2 q2 = vec2(
+                        fbm(rotUv * 3.0 + q * 2.5 + vec2(1.7, 9.2) + t * 0.7),
+                        fbm(rotUv * 3.0 + q * 2.5 + vec2(8.3, 2.8) - t * 0.5)
+                    );
+
+                    float density = fbm(rotUv * 4.0 + q2 * 3.0);
+                    density = pow(density, 1.3);
+
+                    // 呼吸效果
+                    float breath = 0.82 + 0.18 * sin(uTime * 0.28);
+                    density *= breath;
+
+                    // 径向衰减
+                    float falloff = 1.0 - smoothstep(0.15, 0.92, r);
+                    density *= falloff;
+
+                    // 暗尘埃带
+                    float dust = fbm(rotUv * 5.5 + q2 * 2.0 + vec2(3.0, 7.0));
+                    dust = smoothstep(0.28, 0.48, dust);
+                    density *= mix(0.25, 1.0, dust);
+
+                    // === 色彩层 ===
+                    vec3 cDeep  = vec3(0.06, 0.01, 0.12);
+                    vec3 cCore  = vec3(0.28, 0.06, 0.50);
+                    vec3 cPink  = vec3(0.65, 0.12, 0.52);
+                    vec3 cHot   = vec3(0.95, 0.35, 0.60);
+                    vec3 cBlue  = vec3(0.12, 0.28, 0.72);
+                    vec3 cGold  = vec3(1.0, 0.78, 0.48);
+
+                    vec3 col = mix(cDeep, cCore, smoothstep(0.04, 0.28, density));
+                    col = mix(col, cPink, smoothstep(0.18, 0.42, density));
+                    col = mix(col, cHot, smoothstep(0.35, 0.58, density));
+
+                    // 蓝色区域
+                    float blueMask = smoothstep(0.25, 0.65, q.y);
+                    col = mix(col, cBlue, blueMask * 0.35);
+
+                    // 金色高光
+                    float goldMask = smoothstep(0.48, 0.72, density);
+                    col = mix(col, cGold, goldMask * 0.45);
+
+                    // === 嵌入式星点 ===
+                    vec2 starGrid = floor(rotUv * 28.0);
+                    float starR = hash(starGrid);
+                    float starOn = step(0.965, starR);
+                    float starTwinkle = 0.4 + 0.6 * sin(uTime * 2.5 + starR * 100.0);
+                    vec2 starUv = fract(rotUv * 28.0) - 0.5;
+                    float starDot = exp(-length(starUv) * 35.0) * starOn * starTwinkle;
+                    col += starDot * vec3(1.0, 0.95, 0.85) * 2.5;
+
+                    // 核心亮辉
+                    float coreGlow = exp(-r * 4.5) * 0.45;
+                    col += coreGlow * vec3(0.55, 0.25, 0.75);
+
+                    // 外辉光
+                    float outerGlow = exp(-r * 1.6) * 0.12;
+                    col += outerGlow * vec3(0.18, 0.06, 0.32);
+
+                    // 粒子轨迹弧线
+                    float trail = sin(angle * 3.0 + uTime * 0.12) * 0.5 + 0.5;
+                    trail *= exp(-pow((r - 0.38) * 7.0, 2.0)) * 0.12;
+                    col += trail * vec3(0.7, 0.35, 1.0);
+
+                    float alpha = density * 0.62 + coreGlow * 0.55 + outerGlow + starDot * 0.4;
+                    alpha *= falloff;
+                    alpha = clamp(alpha, 0.0, 0.82);
+
+                    gl_FragColor = vec4(col, alpha);
+                }
+            `,
+            transparent: true,
+            side: THREE.DoubleSide,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+
+        const nebula = new THREE.Mesh(nebGeo, nebMat);
+        nebula.position.set(0, 0, 0);
+        scene.add(nebula);
+
+        let scrollY = 0, targetScrollY = 0;
+        window.addEventListener('scroll', () => { targetScrollY = window.scrollY; });
+
+        let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
+        window.addEventListener('mousemove', (e) => {
+            targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+            scrollY += (targetScrollY - scrollY) * 0.05;
+            mouseX += (targetMouseX - mouseX) * 0.03;
+            mouseY += (targetMouseY - mouseY) * 0.03;
+            mat.uniforms.uTime.value = t;
+            mat.uniforms.uScroll.value = scrollY * 0.05;
+            twMat.uniforms.uTime.value = t;
+            twMat.uniforms.uScroll.value = scrollY * 0.05;
+            nebMat.uniforms.uTime.value = t;
+            if (!prefersReducedMotion) {
+                stars.rotation.y += 0.0003;
+                stars.rotation.x = mouseY * 0.05;
+                stars.rotation.z = mouseX * 0.02;
+                twinkleStars.rotation.copy(stars.rotation);
+                nebula.lookAt(camera.position);
+                nebula.rotateZ(t * 0.08);
+                nebula.rotateZ(mouseX * 0.12);
+                nebula.rotateX(mouseY * 0.06);
+            } else {
+                nebula.lookAt(camera.position);
+            }
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('scrolled', window.scrollY > 60);
+        });
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+    </script>
+
+    <!-- 二维码弹窗 -->
+    <div class="modal-overlay" id="modal-wechat" onclick="closeModal('wechat', event)">
+        <div class="modal-content wechat" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal('wechat')">×</button>
+            <div class="modal-title">微信</div>
+            <div class="modal-subtitle">WeChat QR Code</div>
+            <div class="modal-qr"><img src="wechat-qr.jpg" alt="微信二维码"></div>
+            <div class="modal-id">wxid_krnnkixfno0g12</div>
+            <div class="modal-hint">扫一扫，添加我为微信好友</div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="modal-qq" onclick="closeModal('qq', event)">
+        <div class="modal-content qq" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal('qq')">×</button>
+            <div class="modal-title">QQ</div>
+            <div class="modal-subtitle">QQ QR Code</div>
+            <div class="modal-qr"><img src="qq-qr.jpg" alt="QQ二维码"></div>
+            <div class="modal-id">QQ: 1516433792</div>
+            <div class="modal-hint">扫一扫，添加我为QQ好友</div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="modal-douyin" onclick="closeModal('douyin', event)">
+        <div class="modal-content douyin" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal('douyin')">×</button>
+            <div class="modal-title">抖音</div>
+            <div class="modal-subtitle">Douyin QR Code</div>
+            <div class="modal-qr"><img src="douyin-qr.png" alt="抖音二维码"></div>
+            <div class="modal-id">抖音号: 49505174554</div>
+            <div class="modal-hint">扫一扫，关注我的抖音</div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="modal-xhs" onclick="closeModal('xhs', event)">
+        <div class="modal-content xhs" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal('xhs')">×</button>
+            <div class="modal-title">小红书</div>
+            <div class="modal-subtitle">Xiaohongshu QR Code</div>
+            <div class="modal-qr"><img src="xhs-qr.jpg" alt="小红书二维码"></div>
+            <div class="modal-id">小红书号: 5090612545</div>
+            <div class="modal-hint">扫描二维码，在小红书找到我</div>
+        </div>
+    </div>
+
+    <!-- AI项目库弹窗 -->
+    <div class="project-modal" id="projectModal" onclick="if(event.target===this)closeProjectModal()">
+        <canvas id="matrixRain"></canvas>
+        <div class="project-modal-content" onclick="event.stopPropagation()">
+            <div class="project-modal-header">
+                <div>
+                    <h3>Code &amp; Intelligence</h3>
+                    <span class="pm-tag">PROJECT LIBRARY &middot; AI DEVELOPMENT</span>
+                </div>
+                <button class="project-modal-close" onclick="closeProjectModal()">返回首页</button>
+            </div>
+            <div class="project-sections">
+                <div class="project-section-block">
+                    <div class="project-section-title">Projects</div>
+                    <div class="project-section-sub">PROJECT LIBRARY · 2 ITEMS</div>
+                    <div class="project-list">
+                        <div class="project-item" onclick="window.location.href='https://mobenweixie.github.io/dcxandlzy/'" style="cursor:pointer">
+                            <div class="project-item-num">01</div>
+                            <div class="project-item-info">
+                                <div class="project-item-title">dcxandlzy 小游戏合集</div>
+                                <div class="project-item-desc">AI+编程开发的互动小游戏作品集</div>
+                                <div class="project-item-link">mobenweixie.github.io/dcxandlzy/</div>
+                            </div>
+                            <div class="project-item-arrow">&rarr;</div>
+                        </div>
+                        <div class="project-item" onclick="window.location.href='https://d239a77ce42e465082922684323ea109.sh1.agentos-app.net'" style="cursor:pointer">
+                            <div class="project-item-num">02</div>
+                            <div class="project-item-info">
+                                <div class="project-item-title">我的工作台</div>
+                                <div class="project-item-desc">个人专属开发工作台</div>
+                                <div class="project-item-link">d239a77ce42e465082922684323ea109.sh1.agentos-app.net</div>
+                            </div>
+                            <div class="project-item-arrow">&rarr;</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-section-block">
+                    <div class="project-section-title">Certifications</div>
+                    <div class="project-section-sub">AI 认证证书 · 6 CERTIFICATES</div>
+                    <div class="cert-gallery">
+                        <div class="cert-item" onclick="openLightbox('f006949d-03ea-4c06-a164-228a49645560_59d09b84-2858-4204-99c7-fe8187f23169_Ai大学认证证书 (1).png', '科大讯飞 · 智能体工程师认证')">
+                            <img src="f006949d-03ea-4c06-a164-228a49645560_59d09b84-2858-4204-99c7-fe8187f23169_Ai大学认证证书 (1).png" alt="科大讯飞认证" loading="lazy">
+                            <div class="cert-label">
+                                <strong>iFLYTEK AI Academy</strong>
+                                智能体工程师认证 — AI Agent Engineer Certification
+                                <div class="cert-date">编号 XFAGENT927276 · 有效期至 2028.07.30</div>
+                            </div>
+                        </div>
+                        <div class="cert-item" onclick="openLightbox('7461bad2-a886-41bb-bf70-6590a8542b49_dcdd8f5f-2e2b-4af0-ad32-3c410b41ab30_Ai大学认证证书.png', '阿里云 · RAG应用构建及优化')">
+                            <img src="7461bad2-a886-41bb-bf70-6590a8542b49_dcdd8f5f-2e2b-4af0-ad32-3c410b41ab30_Ai大学认证证书.png" alt="阿里云RAG认证" loading="lazy">
+                            <div class="cert-label">
+                                <strong>Alibaba Cloud Clouder</strong>
+                                大模型Clouder认证：RAG应用构建及优化
+                                <div class="cert-date">编号 CLDM04260702745123 · 有效期至 2028.07.29</div>
+                            </div>
+                        </div>
+                        <div class="cert-item" onclick="openLightbox('a5da2c9c-f9d5-4ec5-b915-cc8dbc8a2735_cf91c754-433c-401b-b365-ffa3919ba826_Ai大学认证证书 (2).png', '阿里云 · 智能体应用构建')">
+                            <img src="a5da2c9c-f9d5-4ec5-b915-cc8dbc8a2735_cf91c754-433c-401b-b365-ffa3919ba826_Ai大学认证证书 (2).png" alt="阿里云智能体认证" loading="lazy">
+                            <div class="cert-label">
+                                <strong>Alibaba Cloud Clouder</strong>
+                                大模型Clouder认证：基于百炼平台构建智能体应用
+                                <div class="cert-date">编号 CLDM02260702745116 · 有效期至 2028.07.29</div>
+                            </div>
+                        </div>
+                        <div class="cert-item" onclick="openLightbox('104b1e33-7cf0-4c57-8520-922ca89bedc7_d6092f57-1bbf-4a3d-b0c6-997adcad21b8_img_4cb85775599aa4f2958a6316924ccee0.png', '阿里云 · 大模型内容生产能力')">
+                            <img src="104b1e33-7cf0-4c57-8520-922ca89bedc7_d6092f57-1bbf-4a3d-b0c6-997adcad21b8_img_4cb85775599aa4f2958a6316924ccee0.png" alt="阿里云内容生产认证" loading="lazy">
+                            <div class="cert-label">
+                                <strong>Alibaba Cloud Clouder</strong>
+                                大模型Clouder认证：利用大模型提升内容生产能力
+                                <div class="cert-date">编号 CLDM03260702745118 · 有效期至 2028.07.29</div>
+                            </div>
+                        </div>
+                        <div class="cert-item" onclick="openLightbox('498beec6-9737-4adc-a0d0-786036811a3b_08227b84-baf8-4c76-9f57-27ebca4975e6_img_0455118d2d3fbde2d519f3db5469319d.png', '达摩院 · 人工智能训练师（高级）')">
+                            <img src="498beec6-9737-4adc-a0d0-786036811a3b_08227b84-baf8-4c76-9f57-27ebca4975e6_img_0455118d2d3fbde2d519f3db5469319d.png" alt="AI训练师高级" loading="lazy">
+                            <div class="cert-label">
+                                <strong>DAMO Academy</strong>
+                                人工智能训练师证书（高级）— AI Trainer Advanced
+                                <div class="cert-date">编号 AIT260712093445000191 · 有效期至 2027.07.12</div>
+                            </div>
+                        </div>
+                        <div class="cert-item" onclick="openLightbox('adc7cfe5-8e55-4e39-bacd-8dd64c3a8a6d_68a8f931-3380-41ca-a459-437115b9c4c9_img_e5a43afeca38a3cecb59c3d919f93ca5.png', '达摩院 · 人工智能训练师（初级）')">
+                            <img src="adc7cfe5-8e55-4e39-bacd-8dd64c3a8a6d_68a8f931-3380-41ca-a459-437115b9c4c9_img_e5a43afeca38a3cecb59c3d919f93ca5.png" alt="AI训练师初级" loading="lazy">
+                            <div class="cert-label">
+                                <strong>DAMO Academy</strong>
+                                人工智能训练师证书（初级）— AI Trainer Junior
+                                <div class="cert-date">编号 AIT260712083422000130 · 有效期至 2027.07.12</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 摄影作品集弹窗 -->
+    <div class="photo-modal" id="photoGallery" onclick="closePhotoGallery(event)">
+        <canvas id="stickerRain" aria-hidden="true"></canvas>
+        <div class="photo-modal-content" onclick="event.stopPropagation()">
+            <button class="photo-modal-close" onclick="closePhotoGallery()">返回首页</button>
+            <div class="photo-modal-header">
+                <div>
+                    <div class="photo-modal-title">Light &amp; Capture</div>
+                    <div class="photo-modal-subtitle">PHOTOGRAPHY PORTFOLIO &middot; 9 WORKS</div>
+                </div>
+            </div>
+            <div class="photo-gallery">
+                <div class="photo-showcase-item">
+                    <div class="photo-showcase-img-wrap" onclick="openLightbox('IMG_20260221_130421.jpg', '油菜花 · 春日黄花烂漫')">
+                        <img src="IMG_20260221_130421.jpg" alt="油菜花" class="photo-showcase-img" loading="lazy">
+                    </div>
+                    <div class="photo-showcase-body">
+                        <span class="photo-showcase-date">2026.02 · CANOLA FIELDS</span>
+                        <div class="photo-showcase-quote">满目金黄香百里，一方春色醉千山。</div>
+                        <p class="photo-showcase-desc">三月的风吹过田野，油菜花海在阳光下翻涌成金色的波浪。站在花田中央，仿佛被春天整个拥抱——那一刻，世界只剩下明亮的黄和温柔的蓝。</p>
+                        <div class="photo-showcase-title">Golden Spring</div>
+                    </div>
+                </div>
+                <div class="photo-showcase-item">
+                    <div class="photo-showcase-img-wrap" onclick="openLightbox('IMG_20260221_130403.jpg', '油菜花 · 花海微距')">
+                        <img src="IMG_20260221_130403.jpg" alt="油菜花近景" class="photo-showcase-img" loading="lazy">
+                    </div>
+                    <div class="photo-showcase-body">
+                        <span class="photo-showcase-date">2026.02 · MACRO LENS</span>
+                        <div class="photo-showcase-quote">蜂蝶纷纷过墙去，却疑春色在邻家。</div>
+                        <p class="photo-showcase-desc">俯身贴近大地，用微距镜头捕捉每一朵小花的心事。花瓣上的露珠像微缩的星河，蜜蜂的振翅声是春天最轻柔的鼓点。</p>
+                        <div class="photo-showcase-title">Whisper of Petals</div>
+                    </div>
+                </div>
+                <div class="photo-showcase-item">
+                    <div class="photo-showcase-img-wrap" onclick="openLightbox('IMG_20250404_111048.jpg', '桃花 · 春枝绽放')">
+                        <img src="IMG_20250404_111048.jpg" alt="桃花" class="photo-showcase-img" loading="lazy">
+                    </div>
+                    <div class="photo-showcase-body">
+                        <span class="photo-showcase-date">2025.04 · PEACH BLOSSOM</span>
+                        <div class="photo-showcase-quote">人面不知何处去，桃花依旧笑春风。</div>
+                        <p class="photo-showcase-desc">四月的桃枝探出墙头，粉色的花瓣在微风中轻颤。逆光下的花蕊透出暖金色的光，像是春天写给世界的一封情书。</p>
+                        <div class="photo-showcase-title">Peach Blossom Light</div>
+                    </div>
+                </div>
+                <div class="photo-showcase-item">
+                    <div class="photo-showcase-img-wrap" onclick="openLightbox('IMG_20250404_110513.jpg', '桃花 · 繁花满枝')">
+                        <img src="IMG_20250404_110513.jpg" alt="桃花满枝" class="photo-showcase-img" loading="lazy">
+                    </div>
+                    <div class="photo-showcase-body">
+                        <span class="photo-showcase-date">2025.04 · FULL BLOOM</span>
+                        <div class="photo-showcase-quote">灼灼其华，宜其室家。</div>
+                        <p class="photo-showcase-desc">整棵桃树被繁花压弯了枝头，密密匝匝的粉红挤满画面。不需要构图，不需要滤镜——大自然已经把最好的画面准备好了。</p>
+                        <div class="photo-showcase-title">Abundance</div>
+                    </div>
+                </div>
+                <div class="photo-showcase-item">
+                    <div class="photo-showcase-img-wrap" onclick="openLightbox('IMG_20240205_130309.jpg', '山茶花 · 绽放')">
+                        <img src="IMG_20240205_130309.jpg" alt="山茶花" class="photo-showcase-img" loading="lazy">
+                    </div>
+                    <div class="photo-showcase-body">
+                        <span class="photo-showcase-date">2024.02 · CAMELLIA</span>
+                        <div class="photo-showcase-quote">唯有山茶偏耐久，绿丛又放数枝红。</div>
+                        <p class="photo-showcase-desc">寒冬未尽，山茶花已独自绽放。层层叠叠的红瓣像凝固的火焰，在萧瑟中燃烧出最浓烈的生命力——这是属于冬天的温柔叛逆。</p>
+                        <div class="photo-showcase-title">Winter Fire</div>
+                    </div>
+                </div>
+                <div class="photo-showcase-item">
+                    <div class="photo-showcase-img-wrap" onclick="openLightbox('IMG_20240214_130058.jpg', '花束 · 静物')">
+                        <img src="IMG_20240214_130058.jpg" alt="花束" class="photo-showcase-img" loading="lazy">
+                    </div>
+                    <div class="photo-showcase-body">
+                        <span class="photo-showcase-date">2024.02 · STILL LIFE</span>
+                        <div class="photo-showcase-quote">瓶中花影闲，光阴静如水。</div>
+                        <p class="photo-showcase-desc">一束花，一只瓶，一束光。静物摄影的魅力在于让时间停下来——那些被忽略的日常角落，其实藏着最动人的诗意。</p>
+                        <div class="photo-showcase-title">Quiet Moment</div>
+                    </div>
+                </div>
+                <div class="photo-showcase-item">
+                    <div class="photo-showcase-img-wrap" onclick="openLightbox('IMG_20240211_165724.jpg', '草叶 · 微距逆光')">
+                        <img src="IMG_20240211_165724.jpg" alt="草叶微距" class="photo-showcase-img" loading="lazy">
+                    </div>
+                    <div class="photo-showcase-body">
+                        <span class="photo-showcase-date">2024.02 · BACKLIT MACRO</span>
+                        <div class="photo-showcase-quote">一沙一世界，一叶一菩提。</div>
+                        <p class="photo-showcase-desc">逆光下的一片草叶，脉络清晰如大地的河流。微距摄影让人相信——最宏大的风景，往往藏在最微小的角落里。</p>
+                        <div class="photo-showcase-title">Veins of Light</div>
+                    </div>
+                </div>
+                <div class="photo-showcase-item">
+                    <div class="photo-showcase-img-wrap" onclick="openLightbox('IMG_20241208_174602.jpg', '黄昏 · 光与影')">
+                        <img src="IMG_20241208_174602.jpg" alt="黄昏路灯" class="photo-showcase-img" loading="lazy">
+                    </div>
+                    <div class="photo-showcase-body">
+                        <span class="photo-showcase-date">2024.12 · GOLDEN HOUR</span>
+                        <div class="photo-showcase-quote">夕阳无限好，只是近黄昏。</div>
+                        <p class="photo-showcase-desc">冬日的黄昏来得格外早。路灯亮起的那一刻，天空还残留着最后一抹橘红——光与影的交界处，是城市一天中最温柔的诗。</p>
+                        <div class="photo-showcase-title">Dusk Symphony</div>
+                    </div>
+                </div>
+                <div class="photo-showcase-item">
+                    <div class="photo-showcase-img-wrap" onclick="openLightbox('IMG_20241208_174621.jpg', '黄昏 · 路灯与秋叶')">
+                        <img src="IMG_20241208_174621.jpg" alt="路灯秋叶" class="photo-showcase-img" loading="lazy">
+                    </div>
+                    <div class="photo-showcase-body">
+                        <span class="photo-showcase-date">2024.12 · STREET LANTERN</span>
+                        <div class="photo-showcase-quote">枯藤老树昏鸦，小桥流水人家。</div>
+                        <p class="photo-showcase-desc">路灯下的秋叶泛着琥珀色的光，像被时间封存的记忆。每一片落叶都是一个故事的句号，也是下一个春天的序章。</p>
+                        <div class="photo-showcase-title">Amber Memory</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 安全研究弹窗 -->
+    <div class="security-modal" id="securityModal" onclick="if(event.target===this)closeSecurityModal()">
+        <canvas id="heartRain" aria-hidden="true"></canvas>
+        <div class="security-modal-content" onclick="event.stopPropagation()">
+            <button class="security-modal-close" onclick="closeSecurityModal()">返回首页</button>
+            <div class="security-modal-header">
+                <div class="security-modal-title">Guard &amp; Shield</div>
+                <div class="security-modal-subtitle">CYBERSECURITY RESEARCH &middot; 3 CASES</div>
+            </div>
+            <div class="security-showcase">
+                <div class="sec-showcase-item">
+                    <div class="sec-showcase-img-wrap" onclick="openLightbox('sec-1.png', '远程音频捕获 — Socket编程与麦克风入侵')">
+                        <img src="sec-1.png" alt="音频捕获入侵" class="sec-showcase-img" loading="lazy">
+                    </div>
+                    <div class="sec-showcase-body">
+                        <span class="sec-showcase-date">2025.08</span>
+                        <p class="sec-showcase-desc">远程音频捕获——通过 Socket 编程实现木马上线与麦克风数据传输，研究客户端/服务端通信机制。</p>
+                        <div class="sec-showcase-title">Audio Capture Intrusion</div>
+                    </div>
+                </div>
+                <div class="sec-showcase-item">
+                    <div class="sec-showcase-img-wrap" onclick="openLightbox('sec-2.png', '流量抓包分析 — API逆向与数据包捕获')">
+                        <img src="sec-2.png" alt="流量抓包分析" class="sec-showcase-img" loading="lazy">
+                    </div>
+                    <div class="sec-showcase-body">
+                        <span class="sec-showcase-date">2025.08</span>
+                        <p class="sec-showcase-desc">流量抓包分析——利用抓包工具逆向分析应用 API 接口，研究免费与付费层的数据流差异。</p>
+                        <div class="sec-showcase-title">Packet Capture Analysis</div>
+                    </div>
+                </div>
+                <div class="sec-showcase-item">
+                    <div class="sec-showcase-img-wrap" onclick="openLightbox('sec-3.png', '持久化木马分析 — 注册表驻留与C2通信')">
+                        <img src="sec-3.png" alt="持久化木马分析" class="sec-showcase-img" loading="lazy">
+                    </div>
+                    <div class="sec-showcase-body">
+                        <span class="sec-showcase-date">2025.08</span>
+                        <p class="sec-showcase-desc">持久化威胁分析——研究木马注册表驻留、进程伪装与 C2 通信机制，探索防御检测策略。</p>
+                        <div class="sec-showcase-title">Persistent Threat Analysis</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自媒体创作弹窗 -->
+    <div class="media-modal" id="mediaModal" onclick="if(event.target===this)closeMediaModal()">
+        <canvas id="iconRain" aria-hidden="true"></canvas>
+        <div class="media-modal-content" onclick="event.stopPropagation()">
+            <button class="media-modal-close" onclick="closeMediaModal()">返回首页</button>
+            <div class="media-modal-header">
+                <div class="media-modal-title">Voice &amp; Echo</div>
+                <div class="media-modal-subtitle">CONTENT CREATION &middot; XIAOHONGSHU</div>
+            </div>
+
+            <div class="media-quote-banner">
+                <div class="media-quote-banner-text">追风赶月莫停留，平芜尽处是春山。</div>
+            </div>
+
+            <div class="media-showcase">
+                <div class="media-showcase-item">
+                    <div class="media-showcase-img-wrap" onclick="openLightbox('xhs-1.jpg', '小红书创作内容 — 笔记作品集')">
+                        <img src="xhs-1.jpg" alt="小红书笔记作品" class="media-showcase-img" loading="lazy">
+                    </div>
+                    <div class="media-showcase-body">
+                        <span class="media-showcase-date">2025.04 · XIAOHONGSHU</span>
+                        <div class="media-showcase-quote">生活明朗，万物可爱，未来可期。</div>
+                        <p class="media-showcase-desc">记录生活中的每一份热爱与心动——从赛车场上的飒爽身姿，到镜头里那个永远热烈的她，再到舞台上闪闪发光的瞬间。每一篇笔记，都是对世界温柔以待的方式。</p>
+                        <div class="media-showcase-title">Notes of Light</div>
+                    </div>
+                </div>
+                <div class="media-showcase-item">
+                    <div class="media-showcase-img-wrap" onclick="openLightbox('xhs-2.jpg', '小红书个人主页 — 创作者档案')">
+                        <img src="xhs-2.jpg" alt="小红书创作者主页" class="media-showcase-img" loading="lazy">
+                    </div>
+                    <div class="media-showcase-body">
+                        <span class="media-showcase-date">2025.04 · CREATOR PROFILE</span>
+                        <div class="media-showcase-quote">凡心所向，素履以往；沉淀自己，默默惊艳时光。</div>
+                        <p class="media-showcase-desc">每一个不曾起舞的日子，都是对生命的辜负。在自媒体的方寸屏幕间，用文字搭建桥梁，用影像传递温度，让每一份表达都成为与世界对话的方式。</p>
+                        <div class="media-showcase-title">Creator's Canvas</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.role-card').forEach(function(card) {
+            var popup = card.querySelector('.role-popup');
+            card.addEventListener('mouseenter', function(e) {
+                var rect = card.getBoundingClientRect();
+                var x = e.clientX - rect.left - 50;
+                var y = e.clientY - rect.top - 50;
+                popup.style.left = x + 'px';
+                popup.style.top = y + 'px';
+                popup.classList.remove('show');
+                void popup.offsetWidth;
+                popup.classList.add('show');
+            });
+            card.addEventListener('mousemove', function(e) {
+                var rect = card.getBoundingClientRect();
+                var x = e.clientX - rect.left - 50;
+                var y = e.clientY - rect.top - 50;
+                popup.style.left = x + 'px';
+                popup.style.top = y + 'px';
+            });
+            card.addEventListener('mouseleave', function() {
+                popup.classList.remove('show');
+            });
+        });
+    </script>
+
+    <script>
+        function openProjectModal() {
+            document.getElementById('projectModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            startCodeRain();
+        }
+        function closeProjectModal() {
+            document.getElementById('projectModal').classList.remove('active');
+            document.body.style.overflow = '';
+            stopCodeRain();
+        }
+        // 1. AI编程板块：代码字符雨
+        var codeCanvas, codeCtx, codeDrops, codeAnimId;
+        var codeChars = '01{}[]<>/$#;:=()?!&|+-*01abcdefABCDEF0123'.split('');
+        function startCodeRain() {
+            codeCanvas = document.getElementById('matrixRain');
+            codeCtx = codeCanvas.getContext('2d');
+            codeCanvas.width = window.innerWidth;
+            codeCanvas.height = window.innerHeight;
+            var fontSize = 16;
+            var cols = Math.floor(codeCanvas.width / fontSize);
+            codeDrops = [];
+            for (var i = 0; i < cols; i++) {
+                codeDrops[i] = Math.random() * codeCanvas.height / fontSize * -1;
+                codeDrops[i + '_speed'] = Math.random() * 1.2 + 1.0;
+            }
+            function draw() {
+                codeCtx.fillStyle = 'rgba(5,5,16,0.07)';
+                codeCtx.fillRect(0, 0, codeCanvas.width, codeCanvas.height);
+                codeCtx.font = 'bold ' + fontSize + 'px "JetBrains Mono", monospace';
+                codeCtx.textAlign = 'center';
+                for (var i = 0; i < cols; i++) {
+                    var x = i * fontSize + fontSize / 2;
+                    var y = codeDrops[i] * fontSize;
+                    var sp = codeDrops[i + '_speed'] || 0.6;
+                    for (var t = 0; t < 14; t++) {
+                        var ty = y - t * fontSize;
+                        if (ty < 0 || ty > codeCanvas.height) continue;
+                        var ch = codeChars[Math.floor(Math.random() * codeChars.length)];
+                        var alpha = (1 - t / 14) * 0.85;
+                        codeCtx.save();
+                        codeCtx.globalAlpha = alpha;
+                        if (t === 0) {
+                            codeCtx.fillStyle = '#ffffff';
+                            codeCtx.shadowBlur = 8;
+                            codeCtx.shadowColor = '#22c55e';
+                        } else if (Math.random() > 0.7) {
+                            codeCtx.fillStyle = '#22c55e';
+                            codeCtx.shadowBlur = 4;
+                            codeCtx.shadowColor = '#22c55e';
+                        } else if (Math.random() > 0.5) {
+                            codeCtx.fillStyle = '#38bdf8';
+                            codeCtx.shadowBlur = 3;
+                            codeCtx.shadowColor = '#38bdf8';
+                        } else {
+                            codeCtx.fillStyle = '#15803d';
+                            codeCtx.shadowBlur = 0;
+                        }
+                        codeCtx.fillText(ch, x, ty);
+                        codeCtx.restore();
+                    }
+                    codeDrops[i] += sp;
+                    if (y > codeCanvas.height && Math.random() > 0.975) {
+                        codeDrops[i] = Math.random() * -20 - 5;
+                        codeDrops[i + '_speed'] = Math.random() * 1.2 + 1.0;
+                    }
+                }
+                codeAnimId = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+        function stopCodeRain() {
+            if (codeAnimId) { cancelAnimationFrame(codeAnimId); codeAnimId = null; }
+        }
+        // 2. 摄影板块：贴纸图标雨（可爱贴纸下落）
+        var stickerCanvas, stickerCtx, stickerAnimId, stickerDrops = [], stickerImgs = [];
+        var stickerSrcs = ['sticker-1.jpg','sticker-2.jpg','sticker-3.jpg','sticker-4.jpg','sticker-5.jpg'];
+        function startStickerRain() {
+            stickerCanvas = document.getElementById('stickerRain');
+            stickerCtx = stickerCanvas.getContext('2d');
+            stickerCanvas.width = window.innerWidth;
+            stickerCanvas.height = window.innerHeight;
+            if (stickerImgs.length === 0) {
+                for (var i = 0; i < stickerSrcs.length; i++) {
+                    var img = new Image();
+                    img.src = stickerSrcs[i];
+                    stickerImgs.push(img);
+                }
+            }
+            var colW = 55;
+            var cols = Math.floor(stickerCanvas.width / colW);
+            stickerDrops = [];
+            for (var i = 0; i < cols; i++) {
+                stickerDrops.push({
+                    y: Math.random() * stickerCanvas.height * -1,
+                    speed: Math.random() * 1.8 + 1.2,
+                    imgIdx: Math.floor(Math.random() * stickerImgs.length),
+                    size: 28,
+                    alpha: Math.random() * 0.3 + 0.55,
+                    rot: Math.random() * 0.3 - 0.15,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swaySp: Math.random() * 0.02 + 0.01
+                });
+            }
+            function draw() {
+                stickerCtx.clearRect(0, 0, stickerCanvas.width, stickerCanvas.height);
+                for (var i = 0; i < stickerDrops.length; i++) {
+                    var d = stickerDrops[i];
+                    var img = stickerImgs[d.imgIdx];
+                    if (img.complete && img.naturalWidth > 0) {
+                        var x = i * colW + colW / 2 - d.size / 2;
+                        d.swayPhase += d.swaySp;
+                        var dx = Math.sin(d.swayPhase) * 6;
+                        stickerCtx.save();
+                        stickerCtx.globalAlpha = d.alpha;
+                        stickerCtx.translate(x + d.size / 2 + dx, d.y + d.size / 2);
+                        stickerCtx.rotate(d.rot + Math.sin(d.swayPhase) * 0.1);
+                        stickerCtx.shadowBlur = 6;
+                        stickerCtx.shadowColor = 'rgba(251,191,36,0.3)';
+                        stickerCtx.drawImage(img, -d.size / 2, -d.size / 2, d.size, d.size);
+                        stickerCtx.restore();
+                    }
+                    d.y += d.speed;
+                    if (d.y > stickerCanvas.height + 40) {
+                        d.y = -40;
+                        d.imgIdx = Math.floor(Math.random() * stickerImgs.length);
+                        d.speed = Math.random() * 1.8 + 1.2;
+                        d.alpha = Math.random() * 0.3 + 0.55;
+                        d.rot = Math.random() * 0.3 - 0.15;
+                    }
+                }
+                stickerAnimId = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+        function stopStickerRain() {
+            if (stickerAnimId) { cancelAnimationFrame(stickerAnimId); stickerAnimId = null; }
+        }
+        // 3. 自媒体板块：图标雨（社交图标下落）
+        var iconCanvas, iconCtx, iconAnimId, iconDrops = [], iconImgs = [];
+        var iconSrcs = ['icon-wechat.jpg','icon-qq.jpg','icon-douyin.jpg','icon-xhs.jpg'];
+        function startIconRain() {
+            iconCanvas = document.getElementById('iconRain');
+            iconCtx = iconCanvas.getContext('2d');
+            iconCanvas.width = window.innerWidth;
+            iconCanvas.height = window.innerHeight;
+            if (iconImgs.length === 0) {
+                for (var i = 0; i < iconSrcs.length; i++) {
+                    var img = new Image();
+                    img.src = iconSrcs[i];
+                    iconImgs.push(img);
+                }
+            }
+            var colW = 50;
+            var cols = Math.floor(iconCanvas.width / colW);
+            iconDrops = [];
+            for (var i = 0; i < cols; i++) {
+                iconDrops[i] = {
+                    y: Math.random() * iconCanvas.height * -1,
+                    speed: Math.random() * 2.0 + 1.4,
+                    imgIdx: Math.floor(Math.random() * iconImgs.length),
+                    size: 22,
+                    alpha: Math.random() * 0.4 + 0.4
+                };
+            }
+            function draw() {
+                iconCtx.clearRect(0, 0, iconCanvas.width, iconCanvas.height);
+                for (var i = 0; i < cols; i++) {
+                    var d = iconDrops[i];
+                    var img = iconImgs[d.imgIdx];
+                    if (img.complete && img.naturalWidth > 0) {
+                        var x = i * colW + colW / 2 - d.size / 2;
+                        iconCtx.save();
+                        iconCtx.globalAlpha = d.alpha;
+                        iconCtx.shadowBlur = 8;
+                        iconCtx.shadowColor = 'rgba(6,182,212,0.4)';
+                        iconCtx.beginPath();
+                        iconCtx.arc(x + d.size / 2, d.y + d.size / 2, d.size / 2, 0, Math.PI * 2);
+                        iconCtx.closePath();
+                        iconCtx.clip();
+                        iconCtx.drawImage(img, x, d.y, d.size, d.size);
+                        iconCtx.restore();
+                    }
+                    d.y += d.speed;
+                    if (d.y > iconCanvas.height + 30) {
+                        d.y = -30;
+                        d.imgIdx = Math.floor(Math.random() * iconImgs.length);
+                        d.speed = Math.random() * 2.0 + 1.4;
+                        d.alpha = Math.random() * 0.4 + 0.4;
+                    }
+                }
+                iconAnimId = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+        function stopIconRain() {
+            if (iconAnimId) { cancelAnimationFrame(iconAnimId); iconAnimId = null; }
+        }
+        // 4. 网络安全板块：爱心雨（五颜六色）
+        var heartCanvas, heartCtx, heartAnimId, hearts = [];
+        function startHeartRain() {
+            heartCanvas = document.getElementById('heartRain');
+            heartCtx = heartCanvas.getContext('2d');
+            heartCanvas.width = window.innerWidth;
+            heartCanvas.height = window.innerHeight;
+            hearts = [];
+            var heartColors = ['#ef4444','#f472b6','#fbbf24','#22c55e','#06b6d4','#818cf8','#c084fc','#fb923c','#ec4899','#10b981','#3b82f6','#e879f9'];
+            function createHeart() {
+                return {
+                    x: Math.random() * heartCanvas.width,
+                    y: Math.random() * heartCanvas.height * -1 - 20,
+                    size: Math.random() * 12 + 10,
+                    speed: Math.random() * 2.5 + 1.5,
+                    sway: Math.random() * 2 - 1,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swaySp: Math.random() * 0.02 + 0.01,
+                    rot: Math.random() * 0.4 - 0.2,
+                    color: heartColors[Math.floor(Math.random() * heartColors.length)],
+                    alpha: Math.random() * 0.4 + 0.5
+                };
+            }
+            for (var i = 0; i < 35; i++) {
+                hearts.push(createHeart());
+                hearts[i].y = Math.random() * heartCanvas.height;
+            }
+            function drawHeart(cx, cy, size, color, alpha, rot) {
+                heartCtx.save();
+                heartCtx.translate(cx, cy);
+                heartCtx.rotate(rot);
+                heartCtx.globalAlpha = alpha;
+                heartCtx.fillStyle = color;
+                heartCtx.shadowBlur = 8;
+                heartCtx.shadowColor = color;
+                var s = size / 15;
+                heartCtx.beginPath();
+                heartCtx.moveTo(0, 5 * s);
+                heartCtx.bezierCurveTo(-5 * s, -2 * s, -15 * s, 0, 0, 12 * s);
+                heartCtx.bezierCurveTo(15 * s, 0, 5 * s, -2 * s, 0, 5 * s);
+                heartCtx.closePath();
+                heartCtx.fill();
+                heartCtx.restore();
+            }
+            function draw() {
+                heartCtx.clearRect(0, 0, heartCanvas.width, heartCanvas.height);
+                for (var i = 0; i < hearts.length; i++) {
+                    var h = hearts[i];
+                    h.swayPhase += h.swaySp;
+                    var dx = Math.sin(h.swayPhase) * h.sway * 2;
+                    drawHeart(h.x + dx, h.y, h.size, h.color, h.alpha, h.rot);
+                    h.y += h.speed;
+                    if (h.y > heartCanvas.height + 30) {
+                        hearts[i] = createHeart();
+                    }
+                }
+                heartAnimId = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+        function stopHeartRain() {
+            if (heartAnimId) { cancelAnimationFrame(heartAnimId); heartAnimId = null; }
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (document.getElementById('lightbox').classList.contains('active')) return;
+                if (document.getElementById('projectModal').classList.contains('active')) closeProjectModal();
+                else if (document.getElementById('photoGallery').classList.contains('active')) closePhotoGallery();
+                else if (document.getElementById('securityModal').classList.contains('active')) closeSecurityModal();
+                else if (document.getElementById('mediaModal').classList.contains('active')) closeMediaModal();
+            }
+        });
+    </script>
+
+    <script>
+        // 主页面星星雨背景（首页 / 关于我 等区域通用）
+        var bgStarCanvas, bgStarCtx, bgStarDrops, bgStarAnimId, bgStarCols, bgStarColWidth = 18;
+        function startStarRainBg() {
+            bgStarCanvas = document.getElementById('starRainBg');
+            if (!bgStarCanvas) return;
+            bgStarCtx = bgStarCanvas.getContext('2d');
+            bgStarCanvas.width = window.innerWidth;
+            bgStarCanvas.height = window.innerHeight;
+            bgStarCols = Math.floor(bgStarCanvas.width / bgStarColWidth);
+            bgStarDrops = [];
+            for (var i = 0; i < bgStarCols; i++) {
+                bgStarDrops[i] = Math.random() * bgStarCanvas.height / bgStarColWidth * -1;
+                bgStarDrops[i + '_speed'] = Math.random() * 0.6 + 0.4;
+            }
+            function drawStar(cx, cy, r) {
+                bgStarCtx.beginPath();
+                bgStarCtx.moveTo(cx, cy - r * 2);
+                bgStarCtx.lineTo(cx + r * 0.5, cy - r * 0.5);
+                bgStarCtx.lineTo(cx + r * 2, cy);
+                bgStarCtx.lineTo(cx + r * 0.5, cy + r * 0.5);
+                bgStarCtx.lineTo(cx, cy + r * 2);
+                bgStarCtx.lineTo(cx - r * 0.5, cy + r * 0.5);
+                bgStarCtx.lineTo(cx - r * 2, cy);
+                bgStarCtx.lineTo(cx - r * 0.5, cy - r * 0.5);
+                bgStarCtx.closePath();
+                bgStarCtx.fill();
+            }
+            function draw() {
+                bgStarCtx.clearRect(0, 0, bgStarCanvas.width, bgStarCanvas.height);
+                for (var i = 0; i < bgStarCols; i++) {
+                    var x = i * bgStarColWidth + bgStarColWidth / 2;
+                    var y = bgStarDrops[i] * bgStarColWidth;
+                    var sp = bgStarDrops[i + '_speed'] || 0.5;
+                    for (var t = 0; t < 6; t++) {
+                        var ty = y - t * bgStarColWidth;
+                        if (ty < 0 || ty > bgStarCanvas.height) continue;
+                        var r = 1 + Math.random() * 1.4;
+                        var alpha = (1 - t / 6) * 0.75;
+                        bgStarCtx.save();
+                        bgStarCtx.globalAlpha = alpha;
+                        if (t === 0) {
+                            bgStarCtx.fillStyle = '#ffffff';
+                            bgStarCtx.shadowBlur = 6;
+                            bgStarCtx.shadowColor = '#ffffff';
+                        } else if (Math.random() > 0.6) {
+                            bgStarCtx.fillStyle = '#c084fc';
+                            bgStarCtx.shadowBlur = 5;
+                            bgStarCtx.shadowColor = '#c084fc';
+                        } else {
+                            bgStarCtx.fillStyle = '#22c55e';
+                            bgStarCtx.shadowBlur = 4;
+                            bgStarCtx.shadowColor = '#22c55e';
+                        }
+                        drawStar(x, ty, r);
+                        bgStarCtx.restore();
+                    }
+                    bgStarDrops[i] += sp;
+                    if (y > bgStarCanvas.height && Math.random() > 0.975) {
+                        bgStarDrops[i] = Math.random() * -20 - 5;
+                        bgStarDrops[i + '_speed'] = Math.random() * 0.6 + 0.4;
+                    }
+                }
+                bgStarAnimId = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+        window.addEventListener('load', startStarRainBg);
+        window.addEventListener('resize', function() {
+            if (bgStarCanvas) {
+                bgStarCanvas.width = window.innerWidth;
+                bgStarCanvas.height = window.innerHeight;
+                bgStarCols = Math.floor(bgStarCanvas.width / bgStarColWidth);
+            }
+        });
+    </script>
+
+    <script>
+        function openPhotoGallery() {
+            document.getElementById('photoGallery').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            startStickerRain();
+        }
+        function closePhotoGallery(event) {
+            if (event) event.stopPropagation();
+            document.getElementById('photoGallery').classList.remove('active');
+            document.body.style.overflow = '';
+            stopStickerRain();
+        }
+    </script>
+
+    <script>
+        function openSecurityModal() {
+            document.getElementById('securityModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            startHeartRain();
+        }
+        function closeSecurityModal() {
+            document.getElementById('securityModal').classList.remove('active');
+            document.body.style.overflow = '';
+            stopHeartRain();
+        }
+        function openMediaModal() {
+            document.getElementById('mediaModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            startIconRain();
+        }
+        function closeMediaModal() {
+            document.getElementById('mediaModal').classList.remove('active');
+            document.body.style.overflow = '';
+            stopIconRain();
+        }
+    </script>
+
+    <script>
+        function openLightbox(src, caption) {
+            var lb = document.getElementById('lightbox');
+            lb.querySelector('img').src = src;
+            lb.querySelector('.lightbox-caption').textContent = caption;
+            lb.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            if (!document.getElementById('photoGallery').classList.contains('active')
+                && !document.getElementById('securityModal').classList.contains('active')
+                && !document.getElementById('mediaModal').classList.contains('active')) {
+                document.body.style.overflow = '';
+            }
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLightbox();
+                document.getElementById('photoGallery').classList.remove('active');
+                document.getElementById('securityModal').classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    </script>
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close">×</button>
+        <img src="" alt="">
+        <div class="lightbox-caption"></div>
+    </div>
+
+    <script>
+        function openModal(type) {
+            document.getElementById('modal-' + type).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal(type, event) {
+            if (event) event.stopPropagation();
+            document.getElementById('modal-' + type).classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.active').forEach(function(m) {
+                    m.classList.remove('active');
+                });
+                document.body.style.overflow = '';
+            }
+        });
+    </script>
+
+    <script>
+        // 滑动阻尼效果 — lerp-based smooth scroll
+        (function() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if ('ontouchstart' in window) return;
+
+            document.documentElement.style.scrollBehavior = 'auto';
+
+            var target = window.pageYOffset;
+            var current = target;
+            var ease = 0.055;
+            var rafId = null;
+            var isAnimating = false;
+
+            function tick() {
+                current += (target - current) * ease;
+                if (Math.abs(target - current) < 0.5) {
+                    current = target;
+                    window.scrollTo(0, current);
+                    rafId = null;
+                    isAnimating = false;
+                    return;
+                }
+                window.scrollTo(0, current);
+                rafId = requestAnimationFrame(tick);
+            }
+
+            function startScroll() {
+                if (!rafId) {
+                    isAnimating = true;
+                    rafId = requestAnimationFrame(tick);
+                }
+            }
+
+            window.addEventListener('wheel', function(e) {
+                if (e.target.closest('.security-modal-content, .photo-modal-content, .project-modal-content, .project-list, .lightbox, .media-modal-content')) return;
+                if (document.querySelector('.security-modal.active, .photo-modal.active, .project-modal.active, .lightbox.active, .modal-overlay.active, .media-modal.active')) return;
+
+                e.preventDefault();
+                var delta = e.deltaY;
+                // 放大滚动距离，增强惯性滑行感
+                delta *= 1.4;
+                target = Math.max(0, Math.min(
+                    document.body.scrollHeight - window.innerHeight,
+                    target + delta
+                ));
+                startScroll();
+            }, { passive: false });
+
+            window.addEventListener('scroll', function() {
+                if (!isAnimating) {
+                    target = window.pageYOffset;
+                    current = target;
+                }
+            }, { passive: true });
+
+            document.querySelectorAll('a[href^="#"]').forEach(function(link) {
+                link.addEventListener('click', function(e) {
+                    var href = this.getAttribute('href');
+                    if (href === '#' || href.length < 2) return;
+                    var el = document.querySelector(href);
+                    if (el) {
+                        e.preventDefault();
+                        target = el.offsetTop;
+                        startScroll();
+                    }
+                });
+            });
+
+            window.addEventListener('resize', function() {
+                target = window.pageYOffset;
+                current = target;
+            });
+        })();
+    </script>
+</body>
+</html>
